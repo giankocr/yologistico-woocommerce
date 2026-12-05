@@ -1,0 +1,145 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+"X-Domain: yologistico\n"
+
+#: includes/class-yl-admin-order.php:28 includes/class-yl-settings.php:41 includes/class-yl-settings.php:42 includes/class-yl-settings.php:104
+msgid "YoLogístico"
+msgstr ""
+
+#: includes/class-yl-admin-order.php:42
+msgid "Aún no hay información de YoLogístico para este pedido. Aparece cuando YoLogístico crea el trabajo."
+msgstr ""
+
+#: includes/class-yl-admin-order.php:113
+msgid "La entrega avanzó sin que se cerrara la recogida. YoLogístico lo está revisando."
+msgstr ""
+
+#: includes/class-yl-admin-order.php:123
+msgid "Ver seguimiento"
+msgstr ""
+
+#: includes/class-yl-admin-order.php:134
+msgid "Sin programar todavía"
+msgstr ""
+
+#: includes/class-yl-admin-order.php:140
+msgid "Entre %1$s y %2$s"
+msgstr ""
+
+#: includes/class-yl-admin-order.php:145
+msgid "Unidad: %s"
+msgstr ""
+
+#: includes/class-yl-admin-order.php:150
+msgid "Hecho: %s"
+msgstr ""
+
+#: includes/class-yl-admin-order.php:154
+msgid "Con evidencia de entrega"
+msgstr ""
+
+#: includes/class-yl-admin-order.php:162
+msgid "Motivo: %s"
+msgstr ""
+
+#: includes/class-yl-customer.php:34
+msgid "Tu envío"
+msgstr ""
+
+#: includes/class-yl-customer.php:38 includes/class-yl-customer.php:79
+msgid "Seguir mi envío"
+msgstr ""
+
+#: includes/class-yl-customer.php:55
+msgid "Seguir envío"
+msgstr ""
+
+#: includes/class-yl-customer.php:75
+msgid "Sigue tu envío:"
+msgstr ""
+
+#: includes/class-yl-rest.php:41
+msgid "Mensaje demasiado grande."
+msgstr ""
+
+#: includes/class-yl-rest.php:45
+msgid "Firma inválida."
+msgstr ""
+
+#: includes/class-yl-rest.php:55
+msgid "Falta el identificador del mensaje."
+msgstr ""
+
+#: includes/class-yl-rest.php:67
+msgid "Versión de mensaje no compatible."
+msgstr ""
+
+#: includes/class-yl-rest.php:74
+msgid "Pedido no encontrado."
+msgstr ""
+
+#: includes/class-yl-rest.php:80
+msgid "El envío no tiene un formato válido."
+msgstr ""
+
+#: includes/class-yl-rest.php:100
+msgid "YoLogístico: %s"
+msgstr ""
+
+#: includes/class-yl-settings.php:106
+msgid "Conecta esta tienda con YoLogístico para ver en cada pedido el avance de la recogida y la entrega. Los datos de conexión están en el panel de YoLogístico → Ajustes → Tiendas en línea."
+msgstr ""
+
+#: includes/class-yl-settings.php:112
+msgid "ID de la tienda"
+msgstr ""
+
+#: includes/class-yl-settings.php:116
+msgid "Secreto"
+msgstr ""
+
+#: includes/class-yl-settings.php:118
+msgid "Guardado — déjalo vacío para conservarlo"
+msgstr ""
+
+#: includes/class-yl-settings.php:119
+msgid "El mismo secreto que pegaste en los webhooks de WooCommerce. No se vuelve a mostrar."
+msgstr ""
+
+#: includes/class-yl-settings.php:123
+msgid "Dominios de seguimiento permitidos"
+msgstr ""
+
+#: includes/class-yl-settings.php:126
+msgid "Solo se muestran al comprador enlaces de estos dominios (separados por coma)."
+msgstr ""
+
+#: includes/class-yl-settings.php:130
+msgid "Correos al comprador"
+msgstr ""
+
+#: includes/class-yl-settings.php:131
+msgid "Incluir el enlace «Seguir mi envío» en los correos del pedido"
+msgstr ""
+
+#: includes/class-yl-settings.php:134
+msgid "Guardar"
+msgstr ""
+
+#: includes/class-yl-settings.php:136
+msgid "Para YoLogístico"
+msgstr ""
+
+#: includes/class-yl-settings.php:137
+msgid "Dirección que usa YoLogístico para enviar el avance (no hace falta copiarla):"
+msgstr ""
+
+#: includes/class-yl-settings.php:138
+msgid "En el panel de YoLogístico, marca en la tienda «La tienda tiene el plugin de YoLogístico»."
+msgstr ""
+
+#: yologistico.php:57
+msgid "YoLogístico necesita WooCommerce activo."
+msgstr ""

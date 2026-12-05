@@ -1,0 +1,110 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_US\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "YoLogístico"
+msgstr "YoLogístico"
+
+msgid "Aún no hay información de YoLogístico para este pedido. Aparece cuando YoLogístico crea el trabajo."
+msgstr "There is no YoLogístico information for this order yet. It appears once YoLogístico creates the job."
+
+msgid "La entrega avanzó sin que se cerrara la recogida. YoLogístico lo está revisando."
+msgstr "The delivery moved forward before the pickup was closed. YoLogístico is reviewing it."
+
+msgid "Ver seguimiento"
+msgstr "View tracking"
+
+msgid "Sin programar todavía"
+msgstr "Not scheduled yet"
+
+msgid "Entre %1$s y %2$s"
+msgstr "Between %1$s and %2$s"
+
+msgid "Unidad: %s"
+msgstr "Unit: %s"
+
+msgid "Hecho: %s"
+msgstr "Done: %s"
+
+msgid "Con evidencia de entrega"
+msgstr "With proof of delivery"
+
+msgid "Motivo: %s"
+msgstr "Reason: %s"
+
+msgid "Tu envío"
+msgstr "Your shipment"
+
+msgid "Seguir mi envío"
+msgstr "Track my shipment"
+
+msgid "Seguir envío"
+msgstr "Track shipment"
+
+msgid "Sigue tu envío:"
+msgstr "Track your shipment:"
+
+msgid "Mensaje demasiado grande."
+msgstr "Message too large."
+
+msgid "Firma inválida."
+msgstr "Invalid signature."
+
+msgid "Falta el identificador del mensaje."
+msgstr "Missing message identifier."
+
+msgid "Versión de mensaje no compatible."
+msgstr "Unsupported message version."
+
+msgid "Pedido no encontrado."
+msgstr "Order not found."
+
+msgid "El envío no tiene un formato válido."
+msgstr "The shipment has an invalid format."
+
+msgid "YoLogístico: %s"
+msgstr "YoLogístico: %s"
+
+msgid "Conecta esta tienda con YoLogístico para ver en cada pedido el avance de la recogida y la entrega. Los datos de conexión están en el panel de YoLogístico → Ajustes → Tiendas en línea."
+msgstr "Connect this store with YoLogístico to see pickup and delivery progress on every order. The connection details are in the YoLogístico panel → Settings → Online stores."
+
+msgid "ID de la tienda"
+msgstr "Store ID"
+
+msgid "Secreto"
+msgstr "Secret"
+
+msgid "Guardado — déjalo vacío para conservarlo"
+msgstr "Saved — leave empty to keep it"
+
+msgid "El mismo secreto que pegaste en los webhooks de WooCommerce. No se vuelve a mostrar."
+msgstr "The same secret you pasted in the WooCommerce webhooks. It is never shown again."
+
+msgid "Dominios de seguimiento permitidos"
+msgstr "Allowed tracking domains"
+
+msgid "Solo se muestran al comprador enlaces de estos dominios (separados por coma)."
+msgstr "Only links from these domains are shown to the buyer (comma separated)."
+
+msgid "Correos al comprador"
+msgstr "Buyer emails"
+
+msgid "Incluir el enlace «Seguir mi envío» en los correos del pedido"
+msgstr "Include the “Track my shipment” link in order emails"
+
+msgid "Guardar"
+msgstr "Save"
+
+msgid "Para YoLogístico"
+msgstr "For YoLogístico"
+
+msgid "Dirección que usa YoLogístico para enviar el avance (no hace falta copiarla):"
+msgstr "Address YoLogístico uses to send progress (no need to copy it):"
+
+msgid "En el panel de YoLogístico, marca en la tienda «La tienda tiene el plugin de YoLogístico»."
+msgstr "In the YoLogístico panel, check “The store has the YoLogístico plugin” on this store."
+
+msgid "YoLogístico necesita WooCommerce activo."
+msgstr "YoLogístico requires WooCommerce to be active."
