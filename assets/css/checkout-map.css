@@ -1,0 +1,216 @@
+/**
+ * Mapa de entrega en el checkout.
+ * Se apoya en variables de WooCommerce / tema cuando existen; no fuerza un look de marca.
+ */
+
+.yologistico-map {
+	--yl-map-border: color-mix(in srgb, currentColor 18%, transparent);
+	--yl-map-surface: color-mix(in srgb, currentColor 4%, transparent);
+	--yl-map-accent: var(--wp--preset--color--primary, #1e6b34);
+	margin: 1.5rem 0 1rem;
+	padding: 1rem 1.1rem 1.15rem;
+	border: 1px solid var(--yl-map-border);
+	border-radius: 10px;
+	background: var(--yl-map-surface);
+}
+
+.yologistico-map__header {
+	margin: 0 0 0.85rem;
+}
+
+.yologistico-map__title {
+	margin: 0 0 0.25rem;
+	font-size: 1.05rem;
+	line-height: 1.3;
+	font-weight: 600;
+}
+
+.yologistico-map__hint {
+	margin: 0;
+	font-size: 0.9rem;
+	line-height: 1.45;
+	opacity: 0.8;
+}
+
+.yologistico-map__saved {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	margin: 0 0 0.85rem;
+}
+
+.yologistico-map__chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	max-width: 100%;
+	padding: 0.35rem 0.7rem;
+	border: 1px solid var(--yl-map-border);
+	border-radius: 999px;
+	background: #fff;
+	color: inherit;
+	font: inherit;
+	font-size: 0.85rem;
+	line-height: 1.2;
+	cursor: pointer;
+	text-align: left;
+}
+
+.yologistico-map__chip.is-active {
+	border-color: var(--yl-map-accent);
+	box-shadow: inset 0 0 0 1px var(--yl-map-accent);
+}
+
+.yologistico-map__chip-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 14rem;
+}
+
+.yologistico-map__chip-meta {
+	font-size: 0.75rem;
+	opacity: 0.7;
+	white-space: nowrap;
+}
+
+.yologistico-map__chip-delete {
+	border: 0;
+	background: transparent;
+	color: inherit;
+	opacity: 0.55;
+	cursor: pointer;
+	padding: 0 0.1rem;
+	font-size: 0.95rem;
+	line-height: 1;
+}
+
+.yologistico-map__chip-delete:hover,
+.yologistico-map__chip-delete:focus-visible {
+	opacity: 1;
+}
+
+.yologistico-map__search {
+	display: grid;
+	grid-template-columns: 1fr auto auto;
+	gap: 0.45rem;
+	margin: 0 0 0.5rem;
+}
+
+.yologistico-map__input {
+	width: 100%;
+	min-width: 0;
+	padding: 0.55rem 0.7rem;
+	border: 1px solid var(--yl-map-border);
+	border-radius: 8px;
+	background: #fff;
+	font: inherit;
+}
+
+.yologistico-map__btn {
+	white-space: nowrap;
+}
+
+.yologistico-map__btn--ghost {
+	background: transparent;
+}
+
+.yologistico-map__results {
+	list-style: none;
+	margin: 0 0 0.65rem;
+	padding: 0;
+	border: 1px solid var(--yl-map-border);
+	border-radius: 8px;
+	background: #fff;
+	max-height: 11rem;
+	overflow: auto;
+}
+
+.yologistico-map__results li {
+	margin: 0;
+	border-bottom: 1px solid var(--yl-map-border);
+}
+
+.yologistico-map__results li:last-child {
+	border-bottom: 0;
+}
+
+.yologistico-map__result {
+	display: block;
+	width: 100%;
+	padding: 0.55rem 0.75rem;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.9rem;
+	text-align: left;
+	cursor: pointer;
+}
+
+.yologistico-map__result:hover,
+.yologistico-map__result:focus-visible {
+	background: color-mix(in srgb, var(--yl-map-accent) 10%, transparent);
+}
+
+.yologistico-map__canvas {
+	width: 100%;
+	height: 280px;
+	border-radius: 8px;
+	overflow: hidden;
+	border: 1px solid var(--yl-map-border);
+	background: #e8eef2;
+	z-index: 0;
+}
+
+.yologistico-map__canvas .leaflet-container {
+	width: 100%;
+	height: 100%;
+	font: inherit;
+}
+
+.yologistico-map__status {
+	margin: 0.55rem 0 0;
+	min-height: 1.25em;
+	font-size: 0.85rem;
+	opacity: 0.85;
+}
+
+.yologistico-map.is-invalid {
+	border-color: #8a2424;
+	box-shadow: 0 0 0 1px #8a2424;
+}
+
+.yologistico-map.is-invalid .yologistico-map__status {
+	color: #8a2424;
+	opacity: 1;
+}
+
+/* Checkout por bloques: el mapa se inserta como sección propia, sin pelear con el layout. */
+.wc-block-checkout .yologistico-map,
+.wp-block-woocommerce-checkout .yologistico-map {
+	margin-top: 1.25rem;
+	margin-bottom: 1.25rem;
+}
+
+@media (max-width: 640px) {
+	.yologistico-map__search {
+		grid-template-columns: 1fr;
+	}
+
+	.yologistico-map__canvas {
+		height: 240px;
+	}
+
+	.yologistico-map__chip-label {
+		max-width: 10rem;
+	}
+}
+
+/* Respeta preferencias de movimiento reducido. */
+@media (prefers-reduced-motion: reduce) {
+	.yologistico-map * {
+		scroll-behavior: auto !important;
+		transition: none !important;
+	}
+}

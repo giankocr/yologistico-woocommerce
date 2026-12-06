@@ -14,6 +14,11 @@ final class YL_Settings {
 	const OPTION_STORE_ID      = 'yologistico_store_id';
 	const OPTION_TRACKING_HOST = 'yologistico_tracking_hosts';
 	const OPTION_EMAILS        = 'yologistico_show_in_emails';
+	const OPTION_MAP_ENABLED   = 'yologistico_map_enabled';
+	const OPTION_MAP_REQUIRED  = 'yologistico_map_required';
+	const OPTION_MAP_LAT       = 'yologistico_map_default_lat';
+	const OPTION_MAP_LNG       = 'yologistico_map_default_lng';
+	const OPTION_MAP_MAX       = 'yologistico_map_max_locations';
 
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
@@ -33,6 +38,32 @@ final class YL_Settings {
 
 	public static function show_in_emails(): bool {
 		return 'no' !== get_option( self::OPTION_EMAILS, 'yes' );
+	}
+
+	public static function map_enabled(): bool {
+		return 'yes' === get_option( self::OPTION_MAP_ENABLED, 'yes' );
+	}
+
+	public static function map_required(): bool {
+		return 'yes' === get_option( self::OPTION_MAP_REQUIRED, 'no' );
+	}
+
+	public static function map_default_lat(): float {
+		$v = YL_Locations::coord( get_option( self::OPTION_MAP_LAT, '9.9281' ), 90 );
+
+		return null !== $v ? $v : 9.9281;
+	}
+
+	public static function map_default_lng(): float {
+		$v = YL_Locations::coord( get_option( self::OPTION_MAP_LNG, '-84.0907' ), 180 );
+
+		return null !== $v ? $v : -84.0907;
+	}
+
+	public static function map_max_locations(): int {
+		$n = (int) get_option( self::OPTION_MAP_MAX, 5 );
+
+		return max( 1, min( 20, $n ) );
 	}
 
 	public static function menu(): void {
@@ -90,6 +121,52 @@ final class YL_Settings {
 				'sanitize_callback' => static fn ( $value ) => 'yes' === $value ? 'yes' : 'no',
 			)
 		);
+		register_setting(
+			'yologistico',
+			self::OPTION_MAP_ENABLED,
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => static fn ( $value ) => 'yes' === $value ? 'yes' : 'no',
+			)
+		);
+		register_setting(
+			'yologistico',
+			self::OPTION_MAP_REQUIRED,
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => static fn ( $value ) => 'yes' === $value ? 'yes' : 'no',
+			)
+		);
+		register_setting(
+			'yologistico',
+			self::OPTION_MAP_LAT,
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => static function ( $value ) {
+					$v = YL_Locations::coord( $value, 90 );
+					return null !== $v ? (string) $v : '9.9281';
+				},
+			)
+		);
+		register_setting(
+			'yologistico',
+			self::OPTION_MAP_LNG,
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => static function ( $value ) {
+					$v = YL_Locations::coord( $value, 180 );
+					return null !== $v ? (string) $v : '-84.0907';
+				},
+			)
+		);
+		register_setting(
+			'yologistico',
+			self::OPTION_MAP_MAX,
+			array(
+				'type'              => 'integer',
+				'sanitize_callback' => static fn ( $value ) => max( 1, min( 20, (int) $value ) ),
+			)
+		);
 	}
 
 	public static function render(): void {
@@ -128,7 +205,48 @@ final class YL_Settings {
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Correos al comprador', 'yologistico' ); ?></th>
-						<td><label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_EMAILS ); ?>" value="yes" <?php checked( self::show_in_emails() ); ?> /> <?php esc_html_e( 'Incluir el enlace «Seguir mi envío» en los correos del pedido', 'yologistico' ); ?></label></td>
+						<td>
+							<input type="hidden" name="<?php echo esc_attr( self::OPTION_EMAILS ); ?>" value="no" />
+							<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_EMAILS ); ?>" value="yes" <?php checked( self::show_in_emails() ); ?> /> <?php esc_html_e( 'Incluir el enlace «Seguir mi envío» en los correos del pedido', 'yologistico' ); ?></label>
+						</td>
+					</tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Mapa de ubicación exacta', 'yologistico' ); ?></h2>
+				<p style="max-width:720px">
+					<?php esc_html_e( 'En el checkout el comprador marca el punto exacto (OpenStreetMap). Eso se envía a YoLogístico como latitud y longitud. Funciona con checkout clásico, shortcode [yologistico_delivery_map] y checkout por bloques.', 'yologistico' ); ?>
+				</p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Activar mapa', 'yologistico' ); ?></th>
+						<td>
+							<input type="hidden" name="<?php echo esc_attr( self::OPTION_MAP_ENABLED ); ?>" value="no" />
+							<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_MAP_ENABLED ); ?>" value="yes" <?php checked( self::map_enabled() ); ?> /> <?php esc_html_e( 'Mostrar el mapa en el checkout', 'yologistico' ); ?></label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Obligatorio', 'yologistico' ); ?></th>
+						<td>
+							<input type="hidden" name="<?php echo esc_attr( self::OPTION_MAP_REQUIRED ); ?>" value="no" />
+							<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_MAP_REQUIRED ); ?>" value="yes" <?php checked( self::map_required() ); ?> /> <?php esc_html_e( 'No permitir pagar sin marcar el punto', 'yologistico' ); ?></label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="yl-map-lat"><?php esc_html_e( 'Centro del mapa (lat)', 'yologistico' ); ?></label></th>
+						<td><input id="yl-map-lat" class="regular-text code" name="<?php echo esc_attr( self::OPTION_MAP_LAT ); ?>" value="<?php echo esc_attr( (string) self::map_default_lat() ); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="yl-map-lng"><?php esc_html_e( 'Centro del mapa (lng)', 'yologistico' ); ?></label></th>
+						<td><input id="yl-map-lng" class="regular-text code" name="<?php echo esc_attr( self::OPTION_MAP_LNG ); ?>" value="<?php echo esc_attr( (string) self::map_default_lng() ); ?>" />
+							<p class="description"><?php esc_html_e( 'Por defecto San José, Costa Rica. Cámbialo a la zona donde entregas.', 'yologistico' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="yl-map-max"><?php esc_html_e( 'Ubicaciones guardadas por cliente', 'yologistico' ); ?></label></th>
+						<td>
+							<input id="yl-map-max" type="number" min="1" max="20" name="<?php echo esc_attr( self::OPTION_MAP_MAX ); ?>" value="<?php echo esc_attr( (string) self::map_max_locations() ); ?>" />
+							<p class="description"><?php esc_html_e( 'Se recuerda la última usada; el cliente puede elegir otra en cada pedido (máx. 20).', 'yologistico' ); ?></p>
+						</td>
 					</tr>
 				</table>
 				<?php submit_button( __( 'Guardar', 'yologistico' ) ); ?>
@@ -136,6 +254,7 @@ final class YL_Settings {
 			<h2><?php esc_html_e( 'Para YoLogístico', 'yologistico' ); ?></h2>
 			<p><?php esc_html_e( 'Dirección que usa YoLogístico para enviar el avance (no hace falta copiarla):', 'yologistico' ); ?> <code><?php echo esc_html( $endpoint ); ?></code></p>
 			<p><?php esc_html_e( 'En el panel de YoLogístico, marca en la tienda «La tienda tiene el plugin de YoLogístico».', 'yologistico' ); ?></p>
+			<p><?php esc_html_e( 'Shortcode opcional:', 'yologistico' ); ?> <code>[yologistico_delivery_map]</code></p>
 		</div>
 		<?php
 	}

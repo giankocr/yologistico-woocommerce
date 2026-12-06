@@ -1,17 +1,18 @@
 # YoLogístico para WooCommerce
 
-Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y la **entrega** que hace YoLogístico, y da al comprador el botón «Seguir mi envío».
+Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y la **entrega** que hace YoLogístico, da al comprador el botón «Seguir mi envío» y (opcional) un **mapa OpenStreetMap** en el checkout para marcar la ubicación exacta.
 
-> Parte del Plan 3 (tiendas en línea). La creación de trabajos NO depende del plugin: la hacen los webhooks nativos de WooCommerce. El plugin solo **muestra** el avance dentro de WooCommerce.
+> Parte del Plan 3 (tiendas en línea). La creación de trabajos NO depende del plugin: la hacen los webhooks nativos de WooCommerce. El plugin **muestra** el avance y **guarda** `_yologistico_lat` / `_yologistico_lng` en el pedido.
 
 ## Qué hace
 
 | Pieza | Detalle |
 |---|---|
-| Caja en el pedido | Tarjetas «Recogida en el comercio» y «Entrega al comprador» (o solo Entrega en modo de un solo trabajo): estado con color y texto, fecha o «Sin programar todavía», ventana, unidad, pasos y campos que la empresa decidió compartir, motivo si falló. |
+| Caja en el pedido | Tarjetas «Recogida en el comercio» y «Entrega al comprador» (o solo Entrega en modo de un solo trabajo): estado con color y texto, fecha o «Sin programar todavía», ventana, unidad, pasos y campos que la empresa decidió compartir, motivo si falló. Punto de entrega si el comprador marcó el mapa. |
 | Comprador | Etapa y botón «Seguir mi envío» en Mi cuenta → Pedidos y en los correos del pedido. |
+| Mapa de entrega | Leaflet + Nominatim (proxy AJAX). Checkout clásico, shortcode `[yologistico_delivery_map]` y checkout por bloques (Store API `extensions.yologistico`). El cliente puede guardar varias ubicaciones; se recuerda la última y se puede cambiar por pedido. |
 | Endpoint | `POST /wp-json/yologistico/v1/shipment`, firmado. |
-| Compatibilidad | HPOS (tablas de pedidos) y checkout por bloques declarados. Solo usa la API de pedidos de WooCommerce. |
+| Compatibilidad | HPOS y checkout por bloques declarados. No usa `get_post_meta`. No pelea con otros plugins: extensión de Store API con namespace propio. |
 | Idiomas | Español por defecto; inglés incluido (`languages/yologistico-en_US.po`). Plantilla en `languages/yologistico.pot`. |
 
 ## Seguridad
@@ -26,7 +27,7 @@ Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y 
 
 ## Instalar (en una tienda de pruebas)
 
-1. Descarga `yologistico-woocommerce-1.0.0.zip` de la sección *Releases* de este repositorio (o genera el tuyo, abajo).
+1. Descarga `yologistico-woocommerce-1.1.0.zip` de la sección *Releases* de este repositorio (o genera el tuyo, abajo).
 2. WordPress → Plugins → Añadir nuevo → Subir plugin → Activar.
 3. En el panel de YoLogístico: Ajustes → **Tiendas en línea** → Conectar tienda → WooCommerce. Copia el **ID**, la **dirección del webhook** y el **secreto** (se muestra una sola vez).
 4. En WooCommerce → Ajustes → Avanzado → **Webhooks**, crea tres webhooks (Pedido creado, Pedido actualizado, Pedido eliminado) con la dirección y el secreto de YoLogístico, API v3, estado Activo.

@@ -6,25 +6,32 @@ Tested up to: 6.7
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 9.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 
-Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogístico.
+Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogístico, y permite marcar la ubicación exacta en el checkout.
 
 == Description ==
 
 * Caja «YoLogístico» en el pedido (compatible con HPOS): tarjetas de Recogida y Entrega con estado, fecha, ventana, unidad y los pasos que tu empresa de logística decidió compartir.
 * Botón «Seguir mi envío» para el comprador en Mi cuenta y en los correos (solo enlaces de dominios permitidos).
+* Mapa OpenStreetMap en el checkout (clásico, bloques y shortcode) para enviar latitud/longitud a YoLogístico. El cliente puede guardar varias ubicaciones y cambiarlas por pedido.
 * Recibe el avance por un endpoint firmado (HMAC SHA-256 con marca de tiempo) y descarta mensajes repetidos o viejos.
-* No toca el checkout (compatible con el checkout por bloques).
+* Compatible con HPOS y checkout por bloques (extensión Store API `yologistico`).
 
 == Installation ==
 
 1. Sube el .zip en Plugins → Añadir nuevo → Subir plugin y actívalo.
 2. Ve a WooCommerce → YoLogístico y pega el ID de la tienda y el secreto (panel de YoLogístico → Ajustes → Tiendas en línea).
-3. En el panel de YoLogístico, marca «La tienda tiene el plugin de YoLogístico».
+3. Activa el mapa de ubicación exacta y ajusta el centro del mapa a tu zona de entrega.
+4. En el panel de YoLogístico, marca «La tienda tiene el plugin de YoLogístico».
 
 == Changelog ==
+
+= 1.1.0 =
+* Mapa de entrega (Leaflet + Nominatim) en checkout clásico, bloques y shortcode.
+* Ubicaciones guardadas por cliente (última usada, varias direcciones, editable por pedido).
+* Meta `_yologistico_lat` / `_yologistico_lng` para YoLogístico.
 
 = 1.0.0 =
 * Primera versión.

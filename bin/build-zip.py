@@ -10,12 +10,14 @@ version = re.search(r"Version:\s*([0-9.]+)", (ROOT / 'yologistico.php').read_tex
 out = ROOT / 'dist' / f'yologistico-woocommerce-{version}.zip'
 out.parent.mkdir(exist_ok=True)
 
-files = [ROOT / 'yologistico.php', ROOT / 'readme.txt', ROOT / 'LICENSE']
+files = [ROOT / 'yologistico.php', ROOT / 'readme.txt', ROOT / 'LICENSE', ROOT / 'README.md']
 files += sorted((ROOT / 'includes').glob('*.php'))
 files += sorted((ROOT / 'languages').glob('*.*'))
+files += sorted((ROOT / 'assets').rglob('*.*'))
 
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for f in files:
-        z.write(f, f'yologistico/{f.relative_to(ROOT)}')
+        if f.is_file():
+            z.write(f, f'yologistico/{f.relative_to(ROOT)}')
 
 print(out)

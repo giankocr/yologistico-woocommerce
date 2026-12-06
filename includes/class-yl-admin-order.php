@@ -36,10 +36,25 @@ final class YL_Admin_Order {
 			return;
 		}
 
+		$lat = $order->get_meta( '_yologistico_lat' );
+		$lng = $order->get_meta( '_yologistico_lng' );
+		if ( '' !== (string) $lat && '' !== (string) $lng ) {
+			$map_addr = (string) $order->get_meta( '_yologistico_map_address' );
+			echo '<p style="margin:0 0 10px"><strong>' . esc_html__( 'Punto de entrega', 'yologistico' ) . '</strong><br>';
+			echo '<span class="yl-muted">' . esc_html( (string) $lat . ', ' . (string) $lng ) . '</span>';
+			if ( '' !== $map_addr ) {
+				echo '<br><span class="yl-muted">' . esc_html( $map_addr ) . '</span>';
+			}
+			$osm = 'https://www.openstreetmap.org/?mlat=' . rawurlencode( (string) $lat ) . '&mlon=' . rawurlencode( (string) $lng ) . '#map=18/' . rawurlencode( (string) $lat ) . '/' . rawurlencode( (string) $lng );
+			echo '<br><a href="' . esc_url( $osm ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Ver en el mapa', 'yologistico' ) . '</a></p>';
+		}
+
 		$snapshot = $order->get_meta( '_yologistico_shipment' );
 
 		if ( ! is_array( $snapshot ) || empty( $snapshot['stage'] ) ) {
-			echo '<p style="color:#646970">' . esc_html__( 'Aún no hay información de YoLogístico para este pedido. Aparece cuando YoLogístico crea el trabajo.', 'yologistico' ) . '</p>';
+			if ( '' === (string) $lat || '' === (string) $lng ) {
+				echo '<p style="color:#646970">' . esc_html__( 'Aún no hay información de YoLogístico para este pedido. Aparece cuando YoLogístico crea el trabajo.', 'yologistico' ) . '</p>';
+			}
 			return;
 		}
 
