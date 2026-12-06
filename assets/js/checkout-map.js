@@ -3,6 +3,10 @@
  *
  * Classic / shortcode: rellena inputs hidden del formulario.
  * Blocks: setExtensionData('yologistico', …) sin tocar otros plugins.
+ *
+ * En el checkout por bloques, actualizaciones del carrito pueden vaciar
+ * extensions.yologistico en el store; por eso re-enviamos lat/lng justo
+ * antes de validar y de crear el pedido, y también si el store las pierde.
  */
 (function (window, document) {
 	'use strict';
@@ -21,6 +25,7 @@
 		label: '',
 		locationId: '',
 		mounted: false,
+		storeWatching: false,
 	};
 
 	function qs(sel, root) {
@@ -33,6 +38,16 @@
 
 	function rootEl() {
 		return document.getElementById('yologistico-delivery-map');
+	}
+
+	function extensionPayload() {
+		return {
+			lat: state.lat,
+			lng: state.lng,
+			address: state.address || '',
+			label: state.label || '',
+			location_id: state.locationId || '',
+		};
 	}
 
 	function setStatus(text, isError) {
@@ -60,28 +75,117 @@
 				input.value = map[id];
 			}
 		});
+		// Si el mapa quedó fuera de form.checkout (tema / bloques híbridos),
+		// asegura que el POST clásico lleve las coords.
+		ensureClassicFormFields(map);
 		pushBlocksExtension();
 	}
 
+	function ensureClassicFormFields(values) {
+		var form = document.querySelector('form.checkout');
+		if (!form) {
+			return;
+		}
+		Object.keys(values).forEach(function (name) {
+			var existing = form.querySelector('input[name="' + name + '"]');
+			if (!existing) {
+				existing = document.createElement('input');
+				existing.type = 'hidden';
+				existing.name = name;
+				existing.id = name + '_form';
+				existing.autocomplete = 'off';
+				form.appendChild(existing);
+			}
+			existing.value = values[name];
+		});
+	}
+
+	/**
+	 * Compat: el store acepta (ns, object[, replace]) y el helper de bloques
+	 * a veces es (ns, key, value). Probamos ambas formas.
+	 */
 	function pushBlocksExtension() {
 		try {
 			if (!window.wp || !wp.data || !wp.data.dispatch) {
-				return;
+				return false;
 			}
 			var dispatch = wp.data.dispatch('wc/store/checkout');
-			if (!dispatch || typeof dispatch.setExtensionData !== 'function') {
+			if (!dispatch) {
+				return false;
+			}
+
+			var payload = extensionPayload();
+			var ok = false;
+
+			if (typeof dispatch.setExtensionData === 'function') {
+				try {
+					dispatch.setExtensionData('yologistico', payload, true);
+					ok = true;
+				} catch (e1) {
+					try {
+						dispatch.setExtensionData('yologistico', payload);
+						ok = true;
+					} catch (e2) {
+						/* probar firma por clave abajo */
+					}
+				}
+			}
+
+			if (!ok && typeof dispatch.setExtensionData === 'function') {
+				try {
+					Object.keys(payload).forEach(function (key) {
+						dispatch.setExtensionData('yologistico', key, payload[key]);
+					});
+					ok = true;
+				} catch (e3) {
+					/* ignore */
+				}
+			}
+
+			if (!ok && typeof dispatch.__internalSetExtensionData === 'function') {
+				dispatch.__internalSetExtensionData('yologistico', payload);
+				ok = true;
+			}
+
+			return ok;
+		} catch (e) {
+			return false;
+		}
+	}
+
+	function extensionDataMissing() {
+		try {
+			if (!window.wp || !wp.data || !wp.data.select) {
+				return false;
+			}
+			var select = wp.data.select('wc/store/checkout');
+			if (!select || typeof select.getExtensionData !== 'function') {
+				return false;
+			}
+			var all = select.getExtensionData() || {};
+			var ours = all.yologistico || {};
+			if (state.lat == null || state.lng == null) {
+				return false;
+			}
+			return ours.lat == null || ours.lng == null;
+		} catch (e) {
+			return false;
+		}
+	}
+
+	function watchExtensionStore() {
+		if (state.storeWatching || !window.wp || !wp.data || !wp.data.subscribe) {
+			return;
+		}
+		state.storeWatching = true;
+		wp.data.subscribe(function () {
+			if (state.lat == null || state.lng == null) {
 				return;
 			}
-			dispatch.setExtensionData('yologistico', {
-				lat: state.lat,
-				lng: state.lng,
-				address: state.address || '',
-				label: state.label || '',
-				location_id: state.locationId || '',
-			});
-		} catch (e) {
-			/* Otros plugins pueden no tener el store listo aún. */
-		}
+			if (extensionDataMissing()) {
+				pushBlocksExtension();
+			}
+		});
 	}
 
 	function setPoint(lat, lng, opts) {
@@ -325,18 +429,39 @@
 		);
 	}
 
+	function destroyMapInstance() {
+		if (state.map) {
+			try {
+				state.map.remove();
+			} catch (e) {
+				/* mapa ya desmontado por React */
+			}
+		}
+		state.map = null;
+		state.marker = null;
+	}
+
 	function initMap() {
 		var canvas = document.getElementById('yologistico-map-canvas');
-		if (!canvas || state.map) {
+		if (!canvas) {
 			return;
 		}
 
-		var startLat = cfg.defaultLat;
-		var startLng = cfg.defaultLng;
+		// Si React recreó el DOM, el mapa anterior apunta a un nodo muerto.
+		if (state.map) {
+			var container = state.map.getContainer && state.map.getContainer();
+			if (container && document.body.contains(container) && container === canvas) {
+				return;
+			}
+			destroyMapInstance();
+		}
+
+		var startLat = state.lat != null ? state.lat : cfg.defaultLat;
+		var startLng = state.lng != null ? state.lng : cfg.defaultLng;
 		var startZoom = cfg.defaultZoom || 15;
 		var last = cfg.lastLocation;
 
-		if (last && typeof last.lat === 'number' && typeof last.lng === 'number') {
+		if (state.lat == null && last && typeof last.lat === 'number' && typeof last.lng === 'number') {
 			startLat = last.lat;
 			startLng = last.lng;
 			startZoom = 16;
@@ -360,12 +485,20 @@
 			});
 		});
 
-		// Leaflet necesita invalidar tamaño si el contenedor estaba oculto (bloques / tabs).
 		setTimeout(function () {
-			state.map.invalidateSize();
+			if (state.map) {
+				state.map.invalidateSize();
+			}
 		}, 120);
 
-		if (last) {
+		if (state.lat != null && state.lng != null) {
+			setPoint(state.lat, state.lng, {
+				address: state.address,
+				label: state.label,
+				locationId: state.locationId,
+				keepId: true,
+			});
+		} else if (last) {
 			setPoint(last.lat, last.lng, {
 				address: last.address || '',
 				label: last.label || '',
@@ -376,33 +509,39 @@
 
 	function bindUi() {
 		var root = rootEl();
-		if (!root || root.getAttribute('data-bound') === '1') {
+		if (!root) {
 			return;
 		}
-		root.setAttribute('data-bound', '1');
 
-		var searchBtn = qs('[data-role="search"]', root);
-		var gpsBtn = qs('[data-role="gps"]', root);
-		var input = qs('#yologistico-map-query', root);
+		if (root.getAttribute('data-bound') !== '1') {
+			root.setAttribute('data-bound', '1');
 
-		if (searchBtn) {
-			searchBtn.addEventListener('click', search);
-		}
-		if (gpsBtn) {
-			gpsBtn.addEventListener('click', useGps);
-		}
-		if (input) {
-			input.addEventListener('keydown', function (ev) {
-				if (ev.key === 'Enter') {
-					ev.preventDefault();
-					search();
-				}
-			});
+			var searchBtn = qs('[data-role="search"]', root);
+			var gpsBtn = qs('[data-role="gps"]', root);
+			var input = qs('#yologistico-map-query', root);
+
+			if (searchBtn) {
+				searchBtn.addEventListener('click', search);
+			}
+			if (gpsBtn) {
+				gpsBtn.addEventListener('click', useGps);
+			}
+			if (input) {
+				input.addEventListener('keydown', function (ev) {
+					if (ev.key === 'Enter') {
+						ev.preventDefault();
+						search();
+					}
+				});
+			}
+
+			renderSaved(cfg.locations || []);
 		}
 
-		renderSaved(cfg.locations || []);
 		initMap();
 		state.mounted = true;
+		watchExtensionStore();
+		writeFields();
 	}
 
 	function markupHtml() {
@@ -429,10 +568,10 @@
 			'<input type="search" id="yologistico-map-query" class="yologistico-map__input" autocomplete="off" placeholder="' +
 			escapeAttr(cfg.i18n.search) +
 			'" />' +
-			'<button type="button" class="button yologistico-map__btn" data-role="search">' +
+			'<button type="button" class="yologistico-map__btn yologistico-map__btn--primary" data-role="search">' +
 			escapeHtml(cfg.i18n.searchBtn) +
 			'</button>' +
-			'<button type="button" class="button yologistico-map__btn yologistico-map__btn--ghost" data-role="gps">' +
+			'<button type="button" class="yologistico-map__btn yologistico-map__btn--ghost" data-role="gps">' +
 			escapeHtml(cfg.i18n.useGps) +
 			'</button>' +
 			'</div>' +
@@ -492,6 +631,7 @@
 	}
 
 	function validateBeforeSubmit(ev) {
+		writeFields();
 		if (!cfg.required) {
 			return;
 		}
@@ -511,15 +651,37 @@
 
 	function watchClassicSubmit() {
 		var form = document.querySelector('form.checkout');
-		if (!form) {
+		if (!form || form.getAttribute('data-yl-submit') === '1') {
 			return;
 		}
+		form.setAttribute('data-yl-submit', '1');
 		form.addEventListener(
 			'submit',
 			function (ev) {
 				if (validateBeforeSubmit(ev) === false) {
 					return false;
 				}
+				writeFields();
+			},
+			true
+		);
+	}
+
+	function watchPlaceOrderClick() {
+		document.addEventListener(
+			'click',
+			function (ev) {
+				var t = ev.target;
+				if (!t || !t.closest) {
+					return;
+				}
+				var btn = t.closest(
+					'.wc-block-components-checkout-place-order-button, #place_order, button[name="woocommerce_checkout_place_order"]'
+				);
+				if (!btn) {
+					return;
+				}
+				// Reinyecta coords al store antes de que Blocks arme el POST.
 				writeFields();
 			},
 			true
@@ -534,6 +696,7 @@
 			'experimental__woocommerce_blocks-checkout-validation',
 			'yologistico/map',
 			function (validation) {
+				writeFields();
 				if (!cfg.required) {
 					return;
 				}
@@ -546,9 +709,15 @@
 				}
 			}
 		);
-		// Empuja datos justo antes de crear el pedido.
 		wp.hooks.addAction(
 			'experimental__woocommerce_blocks-checkout-update-order-meta',
+			'yologistico/map',
+			function () {
+				writeFields();
+			}
+		);
+		wp.hooks.addAction(
+			'experimental__woocommerce_blocks-checkout-place-order-button-click',
 			'yologistico/map',
 			function () {
 				writeFields();
@@ -560,13 +729,20 @@
 		ensureBlocksMount();
 		bindUi();
 		watchClassicSubmit();
+		watchPlaceOrderClick();
 		watchBlocks();
-		// Reintento: el checkout por bloques monta tarde / tras pasos.
+		watchExtensionStore();
+
+		// Reintento: el checkout por bloques monta tarde / React reemplaza el DOM.
 		var tries = 0;
 		var timer = setInterval(function () {
 			tries += 1;
 			ensureBlocksMount();
-			if (state.mounted || tries > 40) {
+			watchClassicSubmit();
+			if (state.lat != null) {
+				pushBlocksExtension();
+			}
+			if (tries > 80) {
 				clearInterval(timer);
 			}
 		}, 250);

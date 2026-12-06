@@ -6,7 +6,7 @@ Tested up to: 6.7
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 9.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 
 Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogístico, y permite marcar la ubicación exacta en el checkout.
@@ -14,6 +14,7 @@ Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogís
 == Description ==
 
 * Caja «YoLogístico» en el pedido (compatible con HPOS): tarjetas de Recogida y Entrega con estado, fecha, ventana, unidad y los pasos que tu empresa de logística decidió compartir.
+* Edición del punto de entrega desde el pedido mientras no esté en ruta; si ya salió, avisa que hay que contactar al centro de control.
 * Botón «Seguir mi envío» para el comprador en Mi cuenta y en los correos (solo enlaces de dominios permitidos).
 * Mapa OpenStreetMap en el checkout (clásico, bloques y shortcode) para enviar latitud/longitud a YoLogístico. El cliente puede guardar varias ubicaciones y cambiarlas por pedido.
 * Recibe el avance por un endpoint firmado (HMAC SHA-256 con marca de tiempo) y descarta mensajes repetidos o viejos.
@@ -27,6 +28,15 @@ Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogís
 4. En el panel de YoLogístico, marca «La tienda tiene el plugin de YoLogístico».
 
 == Changelog ==
+
+= 1.2.0 =
+* Actualizar pin y datos del pedido hacia YoLogístico solo antes de «en ruta».
+* Si el envío ya está en ruta o más avanzado, mostrar aviso de contactar al centro de control.
+* Incluye la corrección del checkout por bloques (pin marcado que no se enviaba) y botones del mapa.
+
+= 1.1.1 =
+* Corregir pedido bloqueado con pin ya marcado en checkout por bloques (reenvío de lat/lng al Store API).
+* Mejorar estilo de los botones Buscar / Usar mi ubicación.
 
 = 1.1.0 =
 * Mapa de entrega (Leaflet + Nominatim) en checkout clásico, bloques y shortcode.

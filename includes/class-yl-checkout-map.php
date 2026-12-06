@@ -199,8 +199,8 @@ final class YL_Checkout_Map {
 			<div class="yologistico-map__search">
 				<label class="screen-reader-text" for="yologistico-map-query"><?php esc_html_e( 'Buscar dirección o lugar', 'yologistico' ); ?></label>
 				<input type="search" id="yologistico-map-query" class="yologistico-map__input" autocomplete="off" placeholder="<?php esc_attr_e( 'Buscar dirección o lugar…', 'yologistico' ); ?>" />
-				<button type="button" class="button yologistico-map__btn" data-role="search"><?php esc_html_e( 'Buscar', 'yologistico' ); ?></button>
-				<button type="button" class="button yologistico-map__btn yologistico-map__btn--ghost" data-role="gps"><?php esc_html_e( 'Usar mi ubicación', 'yologistico' ); ?></button>
+				<button type="button" class="yologistico-map__btn yologistico-map__btn--primary" data-role="search"><?php esc_html_e( 'Buscar', 'yologistico' ); ?></button>
+				<button type="button" class="yologistico-map__btn yologistico-map__btn--ghost" data-role="gps"><?php esc_html_e( 'Usar mi ubicación', 'yologistico' ); ?></button>
 			</div>
 			<ul class="yologistico-map__results" data-role="results" hidden></ul>
 
@@ -251,6 +251,9 @@ final class YL_Checkout_Map {
 	/**
 	 * Checkout Blocks / Store API.
 	 *
+	 * Lee extensions.yologistico; si el cliente perdió el namespace en un refresh
+	 * del carrito, también mira el cuerpo JSON crudo como red de seguridad.
+	 *
 	 * @param WC_Order        $order   Pedido.
 	 * @param WP_REST_Request $request Request.
 	 */
@@ -259,9 +262,9 @@ final class YL_Checkout_Map {
 			return;
 		}
 
-		$ext = $request['extensions']['yologistico'] ?? array();
+		$ext = $request['extensions']['yologistico'] ?? null;
 		if ( ! is_array( $ext ) ) {
-			$ext = array();
+			$ext = self::extensions_from_json_body( $request );
 		}
 
 		$lat = YL_Locations::coord( $ext['lat'] ?? null, 90 );
@@ -283,6 +286,24 @@ final class YL_Checkout_Map {
 			sanitize_text_field( (string) ( $ext['label'] ?? '' ) ),
 			sanitize_text_field( (string) ( $ext['location_id'] ?? '' ) )
 		);
+	}
+
+	/**
+	 * Fallback si `extensions` llegó vacío en params pero sí en el JSON del POST.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return array<string,mixed>
+	 */
+	private static function extensions_from_json_body( $request ): array {
+		if ( ! is_object( $request ) || ! method_exists( $request, 'get_body' ) ) {
+			return array();
+		}
+		$raw = json_decode( (string) $request->get_body(), true );
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+		$ext = $raw['extensions']['yologistico'] ?? null;
+		return is_array( $ext ) ? $ext : array();
 	}
 
 	public static function remember_after_blocks( $order ): void {
