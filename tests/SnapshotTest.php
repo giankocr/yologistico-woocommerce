@@ -37,6 +37,43 @@ final class SnapshotTest extends TestCase {
 		$this->assertSame( 'UTC', $snap['timezone'] );
 	}
 
+	public function test_merchant_can_edit_antes_de_ruta_y_bloquea_en_ruta(): void {
+		$this->assertTrue( YL_Snapshot::merchant_can_edit( null ) );
+		$this->assertTrue( YL_Snapshot::merchant_can_edit( array() ) );
+		$this->assertTrue(
+			YL_Snapshot::merchant_can_edit(
+				array(
+					'stage'    => 'ready_for_dispatch',
+					'delivery' => array( 'status' => 'assigned' ),
+				)
+			)
+		);
+		$this->assertFalse(
+			YL_Snapshot::merchant_can_edit(
+				array(
+					'stage'    => 'out_for_delivery',
+					'delivery' => array( 'status' => 'in_transit' ),
+				)
+			)
+		);
+		$this->assertFalse(
+			YL_Snapshot::merchant_can_edit(
+				array(
+					'stage'    => 'ready_for_dispatch',
+					'delivery' => array( 'status' => 'in_transit' ),
+				)
+			)
+		);
+		$this->assertFalse(
+			YL_Snapshot::merchant_can_edit(
+				array(
+					'stage'    => 'delivered',
+					'delivery' => array( 'status' => 'delivered' ),
+				)
+			)
+		);
+	}
+
 	public function test_version_distinta_no_se_acepta(): void {
 		$this->assertNull( YL_Snapshot::sanitize( array( 'schema_version' => 2, 'stage' => 'delivered' ) ) );
 	}

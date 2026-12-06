@@ -31,6 +31,49 @@ final class YL_Snapshot {
 
 	const STATUSES = array( 'pending', 'assigned', 'in_transit', 'delivered', 'failed', 'cancelled' );
 
+	/** Etapas en las que la tienda ya no puede mandar cambios a YoLogístico. */
+	const LOCKED_STAGES = array(
+		'out_for_delivery',
+		'delivered',
+		'delivery_failed',
+		'cancelled',
+	);
+
+	/** Estados de la entrega que bloquean la edición desde la tienda. */
+	const LOCKED_DELIVERY_STATUSES = array(
+		'in_transit',
+		'delivered',
+		'failed',
+		'cancelled',
+	);
+
+	/**
+	 * ¿Puede la tienda actualizar datos del comprador / pin?
+	 * Sin snapshot todavía → sí (el webhook creará o actualizará).
+	 * En ruta o terminal → no; hay que hablar con el centro de control.
+	 *
+	 * @param array<string,mixed>|null $snapshot
+	 */
+	public static function merchant_can_edit( ?array $snapshot ): bool {
+		if ( ! is_array( $snapshot ) || empty( $snapshot['stage'] ) ) {
+			return true;
+		}
+
+		if ( in_array( (string) $snapshot['stage'], self::LOCKED_STAGES, true ) ) {
+			return false;
+		}
+
+		$delivery = is_array( $snapshot['delivery'] ?? null ) ? $snapshot['delivery'] : null;
+		if ( is_array( $delivery ) ) {
+			$status = (string) ( $delivery['status'] ?? '' );
+			if ( in_array( $status, self::LOCKED_DELIVERY_STATUSES, true ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	/**
 	 * @param mixed $raw
 	 * @return array<string, mixed>|null  null si no es un envío válido.

@@ -2,16 +2,25 @@
 /**
  * Caja «YoLogístico» en la pantalla del pedido (HPOS y modo clásico).
  *
- * Dos tarjetas cuando el envío es Recogida + Entrega; una cuando es un solo trabajo.
- * Todo lo que se pinta pasa por esc_html / esc_url.
+ * - Muestra el avance (recogida / entrega) y el pin de entrega.
+ * - Permite editar el pin (y avisa sobre datos del comprador) solo mientras la
+ *   entrega no está en ruta. Al guardar el pedido, Woo dispara order.updated y
+ *   YoLogístico refresca el trabajo.
+ * - Si ya está en ruta o más avanzado: mensaje fijo — hay que hablar con el
+ *   centro de control.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 final class YL_Admin_Order {
 
+	const NONCE = 'yologistico_order_map';
+
 	public static function init(): void {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'register' ) );
+		add_action( 'woocommerce_process_shop_order_meta', array( __CLASS__, 'save' ), 60, 2 );
+		add_action( 'woocommerce_admin_order_data_after_shipping_address', array( __CLASS__, 'shipping_hint' ), 20, 1 );
+		YL_Admin_Notices::init();
 	}
 
 	public static function register(): void {
@@ -28,6 +37,15 @@ final class YL_Admin_Order {
 		add_meta_box( 'yologistico-shipment', __( 'YoLogístico', 'yologistico' ), array( __CLASS__, 'render' ), $screen, 'side', 'high' );
 	}
 
+	/** @param array<string,mixed>|null $snapshot */
+	public static function is_editable( ?array $snapshot ): bool {
+		return YL_Snapshot::merchant_can_edit( $snapshot );
+	}
+
+	public static function locked_message(): string {
+		return __( 'No se puede modificar porque el envío ya está en ruta. Comunícate con el centro de control directamente.', 'yologistico' );
+	}
+
 	/** @param WP_Post|WC_Order $post_or_order */
 	public static function render( $post_or_order ): void {
 		$order = $post_or_order instanceof WC_Order ? $post_or_order : wc_get_order( $post_or_order->ID );
@@ -36,30 +54,174 @@ final class YL_Admin_Order {
 			return;
 		}
 
-		$lat = $order->get_meta( '_yologistico_lat' );
-		$lng = $order->get_meta( '_yologistico_lng' );
-		if ( '' !== (string) $lat && '' !== (string) $lng ) {
-			$map_addr = (string) $order->get_meta( '_yologistico_map_address' );
-			echo '<p style="margin:0 0 10px"><strong>' . esc_html__( 'Punto de entrega', 'yologistico' ) . '</strong><br>';
-			echo '<span class="yl-muted">' . esc_html( (string) $lat . ', ' . (string) $lng ) . '</span>';
-			if ( '' !== $map_addr ) {
-				echo '<br><span class="yl-muted">' . esc_html( $map_addr ) . '</span>';
-			}
-			$osm = 'https://www.openstreetmap.org/?mlat=' . rawurlencode( (string) $lat ) . '&mlon=' . rawurlencode( (string) $lng ) . '#map=18/' . rawurlencode( (string) $lat ) . '/' . rawurlencode( (string) $lng );
-			echo '<br><a href="' . esc_url( $osm ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Ver en el mapa', 'yologistico' ) . '</a></p>';
-		}
+		YL_Render::styles();
 
 		$snapshot = $order->get_meta( '_yologistico_shipment' );
+		$snapshot = is_array( $snapshot ) ? $snapshot : null;
+		$editable = self::is_editable( $snapshot );
+
+		$lat = (string) $order->get_meta( '_yologistico_lat' );
+		$lng = (string) $order->get_meta( '_yologistico_lng' );
+		$map_addr = (string) $order->get_meta( '_yologistico_map_address' );
+
+		if ( ! $editable ) {
+			echo '<div class="yl-lock-notice" role="alert">';
+			echo '<p class="yl-warn" style="margin:0 0 8px"><strong>' . esc_html__( 'Cambios bloqueados', 'yologistico' ) . '</strong></p>';
+			echo '<p class="yl-muted" style="margin:0">' . esc_html( self::locked_message() ) . '</p>';
+			echo '</div>';
+		}
+
+		echo '<div class="yl-map-edit" style="margin:0 0 12px">';
+		echo '<p style="margin:0 0 8px"><strong>' . esc_html__( 'Punto de entrega', 'yologistico' ) . '</strong></p>';
+
+		if ( $editable ) {
+			wp_nonce_field( self::NONCE, 'yologistico_order_map_nonce' );
+			echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html__( 'Si cambias el pin o los datos de envío del pedido y guardas, YoLogístico actualiza el trabajo (solo antes de salir en ruta).', 'yologistico' ) . '</p>';
+			echo '<p style="margin:0 0 6px"><label for="yl_order_lat">' . esc_html__( 'Latitud', 'yologistico' ) . '</label><br>';
+			echo '<input type="text" class="widefat" id="yl_order_lat" name="yologistico_lat" value="' . esc_attr( $lat ) . '" placeholder="9.9281" autocomplete="off" /></p>';
+			echo '<p style="margin:0 0 6px"><label for="yl_order_lng">' . esc_html__( 'Longitud', 'yologistico' ) . '</label><br>';
+			echo '<input type="text" class="widefat" id="yl_order_lng" name="yologistico_lng" value="' . esc_attr( $lng ) . '" placeholder="-84.0907" autocomplete="off" /></p>';
+			echo '<p style="margin:0 0 6px"><label for="yl_order_map_address">' . esc_html__( 'Nota del pin', 'yologistico' ) . '</label><br>';
+			echo '<input type="text" class="widefat" id="yl_order_map_address" name="yologistico_map_address" value="' . esc_attr( $map_addr ) . '" placeholder="' . esc_attr__( 'Ej. portón verde', 'yologistico' ) . '" autocomplete="off" /></p>';
+		} elseif ( '' !== $lat && '' !== $lng ) {
+			echo '<p class="yl-muted" style="margin:0">' . esc_html( $lat . ', ' . $lng );
+			if ( '' !== $map_addr ) {
+				echo '<br>' . esc_html( $map_addr );
+			}
+			echo '</p>';
+			$osm = 'https://www.openstreetmap.org/?mlat=' . rawurlencode( $lat ) . '&mlon=' . rawurlencode( $lng ) . '#map=18/' . rawurlencode( $lat ) . '/' . rawurlencode( $lng );
+			echo '<p style="margin:6px 0 0"><a href="' . esc_url( $osm ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Ver en el mapa', 'yologistico' ) . '</a></p>';
+		} else {
+			echo '<p class="yl-muted" style="margin:0">' . esc_html__( 'Sin punto de entrega marcado.', 'yologistico' ) . '</p>';
+		}
+
+		if ( $editable && '' !== $lat && '' !== $lng ) {
+			$osm = 'https://www.openstreetmap.org/?mlat=' . rawurlencode( $lat ) . '&mlon=' . rawurlencode( $lng ) . '#map=18/' . rawurlencode( $lat ) . '/' . rawurlencode( $lng );
+			echo '<p style="margin:6px 0 0"><a href="' . esc_url( $osm ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Ver en el mapa', 'yologistico' ) . '</a></p>';
+		}
+		echo '</div>';
 
 		if ( ! is_array( $snapshot ) || empty( $snapshot['stage'] ) ) {
-			if ( '' === (string) $lat || '' === (string) $lng ) {
-				echo '<p style="color:#646970">' . esc_html__( 'Aún no hay información de YoLogístico para este pedido. Aparece cuando YoLogístico crea el trabajo.', 'yologistico' ) . '</p>';
+			if ( '' === $lat || '' === $lng ) {
+				echo '<p class="yl-muted">' . esc_html__( 'Aún no hay información de YoLogístico para este pedido. Aparece cuando YoLogístico crea el trabajo.', 'yologistico' ) . '</p>';
 			}
 			return;
 		}
 
-		YL_Render::styles();
 		echo YL_Render::summary( $snapshot, (string) $order->get_meta( '_yologistico_tracking_url' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- ya escapado en YL_Render.
+	}
+
+	/**
+	 * Aviso junto a la dirección de envío cuando el envío ya no admite cambios.
+	 *
+	 * @param WC_Order $order Pedido.
+	 */
+	public static function shipping_hint( $order ): void {
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+		$snapshot = $order->get_meta( '_yologistico_shipment' );
+		if ( ! is_array( $snapshot ) || self::is_editable( $snapshot ) ) {
+			return;
+		}
+		echo '<p class="yl-warn" style="margin:8px 0 0">' . esc_html( self::locked_message() ) . '</p>';
+	}
+
+	/**
+	 * Guarda el pin en el pedido. Si el envío ya está en ruta, no escribe y avisa.
+	 *
+	 * @param int                  $order_id Id.
+	 * @param WC_Order|WP_Post|null $order    Pedido (HPOS) o post.
+	 */
+	public static function save( $order_id, $order = null ): void {
+		if ( empty( $_POST['yologistico_order_map_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( (string) $_POST['yologistico_order_map_nonce'] ) ), self::NONCE ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			return;
+		}
+
+		$wc_order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
+		if ( ! $wc_order instanceof WC_Order ) {
+			return;
+		}
+
+		$snapshot = $wc_order->get_meta( '_yologistico_shipment' );
+		$snapshot = is_array( $snapshot ) ? $snapshot : null;
+
+		if ( ! self::is_editable( $snapshot ) ) {
+			YL_Admin_Notices::add( 'error', self::locked_message() );
+			return;
+		}
+
+		$lat_raw = isset( $_POST['yologistico_lat'] ) ? wp_unslash( (string) $_POST['yologistico_lat'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$lng_raw = isset( $_POST['yologistico_lng'] ) ? wp_unslash( (string) $_POST['yologistico_lng'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$addr    = isset( $_POST['yologistico_map_address'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['yologistico_map_address'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+		$lat_raw = trim( $lat_raw );
+		$lng_raw = trim( $lng_raw );
+
+		// WooCommerce guarda el pedido después de este hook: solo tocamos meta.
+		if ( '' === $lat_raw && '' === $lng_raw ) {
+			$wc_order->delete_meta_data( '_yologistico_lat' );
+			$wc_order->delete_meta_data( '_yologistico_lng' );
+			$wc_order->delete_meta_data( '_yologistico_map_address' );
+			return;
+		}
+
+		$lat = YL_Locations::coord( $lat_raw, 90 );
+		$lng = YL_Locations::coord( $lng_raw, 180 );
+		if ( null === $lat || null === $lng ) {
+			YL_Admin_Notices::add( 'error', __( 'Las coordenadas del punto de entrega no son válidas.', 'yologistico' ) );
+			return;
+		}
+
+		$wc_order->update_meta_data( '_yologistico_lat', (string) $lat );
+		$wc_order->update_meta_data( '_yologistico_lng', (string) $lng );
+		$wc_order->update_meta_data( '_yologistico_map_address', mb_substr( $addr, 0, 255 ) );
+
+		YL_Admin_Notices::add(
+			'success',
+			__( 'Punto de entrega actualizado. Al guardar el pedido, YoLogístico recibe el cambio si el envío aún no está en ruta.', 'yologistico' )
+		);
+	}
+}
+
+/**
+ * Avisos de admin que sobreviven al redirect de guardado del pedido.
+ */
+final class YL_Admin_Notices {
+
+	const TRANSIENT = 'yologistico_admin_notice_';
+
+	public static function add( string $type, string $message ): void {
+		$user_id = get_current_user_id();
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		set_transient(
+			self::TRANSIENT . $user_id,
+			array(
+				'type'    => in_array( $type, array( 'success', 'error', 'warning' ), true ) ? $type : 'info',
+				'message' => $message,
+			),
+			60
+		);
+	}
+
+	public static function init(): void {
+		add_action( 'admin_notices', array( __CLASS__, 'render' ) );
+	}
+
+	public static function render(): void {
+		$user_id = get_current_user_id();
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		$notice = get_transient( self::TRANSIENT . $user_id );
+		if ( ! is_array( $notice ) || empty( $notice['message'] ) ) {
+			return;
+		}
+		delete_transient( self::TRANSIENT . $user_id );
+		$type = (string) ( $notice['type'] ?? 'info' );
+		echo '<div class="notice notice-' . esc_attr( $type ) . ' is-dismissible"><p>' . esc_html( (string) $notice['message'] ) . '</p></div>';
 	}
 }
 
@@ -93,6 +255,8 @@ final class YL_Render {
 			.yl-muted{color:#646970;font-size:12px;line-height:1.6}
 			.yl-card ul{margin:6px 0 0 16px;list-style:disc;font-size:12px}
 			.yl-warn{color:#8a2424;font-size:12px}
+			.yl-lock-notice{border:1px solid #8a2424;border-radius:6px;padding:10px;margin:0 0 12px;background:#fbeaea}
+			.yl-map-edit input.widefat{max-width:100%}
 		</style>';
 	}
 
