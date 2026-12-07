@@ -32,6 +32,13 @@ final class YL_Updater {
 		add_filter( 'plugins_api', array( __CLASS__, 'plugins_api' ), 20, 3 );
 		add_filter( 'auto_update_plugin', array( __CLASS__, 'allow_auto_update' ), 10, 2 );
 		add_action( 'upgrader_process_complete', array( __CLASS__, 'clear_cache_after_upgrade' ), 10, 2 );
+		// «Comprobar de nuevo» en Escritorio → Actualizaciones borra este transient.
+		add_action( 'delete_site_transient_update_plugins', array( __CLASS__, 'clear_cache' ) );
+	}
+
+	/** Olvida la última consulta a update.json / GitHub. */
+	public static function clear_cache(): void {
+		delete_transient( self::TRANSIENT );
 	}
 
 	/**
@@ -336,7 +343,7 @@ final class YL_Updater {
 			$checked = array( $options['plugin'] );
 		}
 		if ( in_array( $plugin, $checked, true ) ) {
-			delete_transient( self::TRANSIENT );
+			self::clear_cache();
 		}
 	}
 

@@ -72,6 +72,21 @@
 	align-items: center;
 }
 
+#yl-yologistico-settings .yl-hero__version {
+	flex: 1 1 100%;
+	margin: 4px 0 0;
+	font-size: 12px;
+	color: var(--yl-muted);
+}
+
+#yl-yologistico-settings .yl-hero__version a {
+	text-decoration: none;
+}
+
+#yl-yologistico-settings .yl-hero__version a:hover {
+	text-decoration: underline;
+}
+
 #yl-yologistico-settings .yl-btn-panel {
 	background: var(--yl-blue) !important;
 	border-color: var(--yl-blue-deep) !important;
@@ -101,6 +116,12 @@
 	border-color: #fcd34d;
 	background: var(--yl-warn-bg);
 	color: #78350f;
+}
+
+#yl-yologistico-settings .yl-callout--ok {
+	border-color: #86efac;
+	background: var(--yl-ok-bg);
+	color: #14532d;
 }
 
 #yl-yologistico-settings .yl-callout--update {

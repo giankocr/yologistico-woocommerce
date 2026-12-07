@@ -50,6 +50,11 @@ python3 bin/i18n.py         # regenera la plantilla .pot y compila los .mo
 python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 ```
 
+## 1.7.5
+
+- **Buscar actualizaciones** en ajustes (limpia la caché y vuelve a consultar).
+- Al pulsar «Comprobar de nuevo» en Escritorio → Actualizaciones, también se refresca la oferta.
+
 ## 1.7.4
 
 - Botón **Actualizar ahora** en WooCommerce → YoLogístico: WordPress descarga e instala solo.

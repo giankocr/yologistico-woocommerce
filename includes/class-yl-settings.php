@@ -41,6 +41,34 @@ final class YL_Settings {
 		add_filter( 'plugin_action_links_' . plugin_basename( YOLOGISTICO_WC_FILE ), array( __CLASS__, 'plugin_links' ) );
 		// Tras guardar ajustes, asegurar avisos automáticos (también cubre el primer alta).
 		add_action( 'admin_init', array( __CLASS__, 'maybe_sync_webhooks_after_save' ), 99 );
+		add_action( 'admin_init', array( __CLASS__, 'maybe_force_update_check' ), 5 );
+	}
+
+	/**
+	 * Botón «Buscar actualizaciones»: limpia caché y vuelve a consultar el manifiesto.
+	 */
+	public static function maybe_force_update_check(): void {
+		if ( empty( $_GET['page'] ) || 'yologistico' !== $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+		if ( empty( $_GET['yl_check_updates'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		check_admin_referer( 'yl_check_updates' );
+
+		if ( class_exists( 'YL_Updater' ) ) {
+			YL_Updater::clear_cache();
+			YL_Updater::ensure_update_offered();
+		}
+		if ( function_exists( 'delete_site_transient' ) ) {
+			delete_site_transient( 'update_plugins' );
+		}
+
+		wp_safe_redirect( admin_url( 'admin.php?page=yologistico&yl_checked=1' ) );
+		exit;
 	}
 
 	/**
@@ -426,9 +454,32 @@ final class YL_Settings {
 						<?php esc_html_e( 'Ver guía paso a paso', 'yologistico' ); ?>
 					</a>
 				</div>
+				<p class="yl-hero__version">
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: versión instalada del plugin */
+							__( 'Versión instalada: %s', 'yologistico' ),
+							YOLOGISTICO_WC_VERSION
+						)
+					);
+					?>
+					·
+					<a href="<?php echo esc_url( wp_nonce_url( $settings_url . '&yl_check_updates=1', 'yl_check_updates' ) ); ?>">
+						<?php esc_html_e( 'Buscar actualizaciones', 'yologistico' ); ?>
+					</a>
+				</p>
 			</header>
 
 			<?php
+			if ( ! empty( $_GET['yl_checked'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				?>
+				<div class="yl-callout yl-callout--ok">
+					<p><?php esc_html_e( 'Listo: ya consultamos si hay una versión nueva.', 'yologistico' ); ?></p>
+				</div>
+				<?php
+			}
+
 			$plugin_update = class_exists( 'YL_Updater' ) ? YL_Updater::available() : null;
 			if ( is_array( $plugin_update ) ) :
 				$upgrade_url = YL_Updater::upgrade_url();
@@ -462,6 +513,10 @@ final class YL_Settings {
 							<?php esc_html_e( 'Ver en Plugins', 'yologistico' ); ?>
 						</a>
 					</div>
+				</div>
+			<?php elseif ( ! empty( $_GET['yl_checked'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+				<div class="yl-callout">
+					<p><?php esc_html_e( 'Tu plugin ya está al día: no hay una versión más nueva.', 'yologistico' ); ?></p>
 				</div>
 			<?php endif; ?>
 
