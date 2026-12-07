@@ -8,7 +8,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'HOUR_IN_SECONDS', 3600 );
 if ( ! defined( 'YOLOGISTICO_WC_VERSION' ) ) {
-	define( 'YOLOGISTICO_WC_VERSION', '1.7.4' );
+	define( 'YOLOGISTICO_WC_VERSION', '1.7.5' );
 }
 if ( ! defined( 'YOLOGISTICO_WC_FILE' ) ) {
 	define( 'YOLOGISTICO_WC_FILE', dirname( __DIR__ ) . '/yologistico.php' );
