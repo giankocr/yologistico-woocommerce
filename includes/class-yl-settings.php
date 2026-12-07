@@ -691,7 +691,7 @@ final class YL_Settings {
 							<span class="yl-guide__num">1</span>
 							<div>
 								<strong><?php esc_html_e( 'Descarga el plugin', 'yologistico' ); ?></strong>
-								<p><?php esc_html_e( 'Baja el archivo ZIP desde la página de versiones (enlace abajo).', 'yologistico' ); ?></p>
+								<p><?php esc_html_e( 'Baja el ZIP con el enlace de abajo (o, si ya lo tienes, actualízalo en Plugins → Actualizaciones).', 'yologistico' ); ?></p>
 							</div>
 						</li>
 						<li class="yl-guide__step">
