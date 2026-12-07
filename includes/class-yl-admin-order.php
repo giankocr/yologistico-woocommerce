@@ -59,6 +59,27 @@ final class YL_Admin_Order {
 		$snapshot = $order->get_meta( '_yologistico_shipment' );
 		$snapshot = is_array( $snapshot ) ? $snapshot : null;
 		$editable = self::is_editable( $snapshot );
+		$marked   = YL_Dispatch::is_marked( $order );
+
+		echo '<div class="yl-dispatch" style="margin:0 0 12px">';
+		echo '<p style="margin:0 0 8px"><strong>' . esc_html__( 'Envío a YoLogístico', 'yologistico' ) . '</strong></p>';
+		if ( is_array( $snapshot ) && ! empty( $snapshot['stage'] ) ) {
+			echo '<p class="yl-muted" style="margin:0">' . esc_html__( 'Este pedido ya tiene trabajo en YoLogístico.', 'yologistico' ) . '</p>';
+		} elseif ( $marked ) {
+			$at = (string) $order->get_meta( YL_Dispatch::META_AT );
+			echo '<p class="yl-muted" style="margin:0 0 6px">' . esc_html__( 'Marcado para envío. El webhook creará el trabajo en breve.', 'yologistico' ) . '</p>';
+			if ( '' !== $at ) {
+				echo '<p class="yl-muted" style="margin:0">' . esc_html( sprintf( /* translators: %s: ISO datetime */ __( 'Marcado el %s', 'yologistico' ), $at ) ) . '</p>';
+			}
+		} else {
+			echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html__( 'El pedido no se envía solo. Pulsa el botón cuando quieras crear el trabajo en YoLogístico.', 'yologistico' ) . '</p>';
+			echo '<p style="margin:0"><a class="button button-primary" href="' . esc_url( YL_Dispatch::dispatch_url( $order ) ) . '">' . esc_html__( 'Enviar a YoLogístico', 'yologistico' ) . '</a></p>';
+			$auto = YL_Settings::auto_dispatch_statuses();
+			if ( array() !== $auto ) {
+				echo '<p class="yl-muted" style="margin:8px 0 0">' . esc_html( sprintf( /* translators: %s: status slugs */ __( 'También se marca solo al pasar a: %s', 'yologistico' ), implode( ', ', $auto ) ) ) . '</p>';
+			}
+		}
+		echo '</div>';
 
 		$lat = (string) $order->get_meta( '_yologistico_lat' );
 		$lng = (string) $order->get_meta( '_yologistico_lng' );
@@ -102,8 +123,8 @@ final class YL_Admin_Order {
 		echo '</div>';
 
 		if ( ! is_array( $snapshot ) || empty( $snapshot['stage'] ) ) {
-			if ( '' === $lat || '' === $lng ) {
-				echo '<p class="yl-muted">' . esc_html__( 'Aún no hay información de YoLogístico para este pedido. Aparece cuando YoLogístico crea el trabajo.', 'yologistico' ) . '</p>';
+			if ( ! $marked ) {
+				echo '<p class="yl-muted">' . esc_html__( 'Cuando envíes el pedido, aquí aparecerá el avance de la recogida y la entrega.', 'yologistico' ) . '</p>';
 			}
 			return;
 		}
