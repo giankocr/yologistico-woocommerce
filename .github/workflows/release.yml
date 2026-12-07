@@ -1,0 +1,42 @@
+name: Publicar release del plugin
+
+# Al etiquetar vX.Y.Z en main: genera el ZIP, crea la release pública
+# y adjunta el asset estable (yologistico-woocommerce.zip) para que
+# las tiendas actualicen desde WordPress sin abrir GitHub.
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Empaquetar ZIP y update.json
+        run: python3 bin/build-zip.py
+
+      - name: Crear release pública con ZIPs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          NOTES="YoLogístico para WooCommerce ${VERSION}
+
+          Actualización desde WordPress: Plugins → Actualizaciones (o automática).
+          Descarga directa del ZIP: no hace falta entrar a la lista de releases."
+          gh release create "$TAG" \
+            --title "YoLogístico WooCommerce ${VERSION}" \
+            --notes "$NOTES" \
+            "dist/yologistico-woocommerce-${VERSION}.zip" \
+            "dist/yologistico-woocommerce.zip"

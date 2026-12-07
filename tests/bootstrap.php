@@ -8,7 +8,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'HOUR_IN_SECONDS', 3600 );
 if ( ! defined( 'YOLOGISTICO_WC_VERSION' ) ) {
-	define( 'YOLOGISTICO_WC_VERSION', '1.7.1' );
+	define( 'YOLOGISTICO_WC_VERSION', '1.7.2' );
 }
 if ( ! defined( 'YOLOGISTICO_WC_FILE' ) ) {
 	define( 'YOLOGISTICO_WC_FILE', dirname( __DIR__ ) . '/yologistico.php' );
@@ -98,7 +98,18 @@ class WC_Order {
 
 function esc_url_raw( $url, $protocols = null ) {
 	$url = trim( (string) $url );
-	if ( 0 !== strpos( $url, 'https://' ) && 0 !== strpos( $url, 'http://' ) ) {
+	if ( is_array( $protocols ) && $protocols && 0 !== strpos( $url, 'https://' ) && 0 !== strpos( $url, 'http://' ) ) {
+		$ok = false;
+		foreach ( $protocols as $p ) {
+			if ( 0 === strpos( $url, $p . '://' ) ) {
+				$ok = true;
+				break;
+			}
+		}
+		if ( ! $ok ) {
+			return '';
+		}
+	} elseif ( 0 !== strpos( $url, 'https://' ) && 0 !== strpos( $url, 'http://' ) ) {
 		return '';
 	}
 	return $url;

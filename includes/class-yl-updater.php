@@ -1,30 +1,49 @@
 <?php
 /**
- * Actualizaciones desde GitHub Releases (no wordpress.org).
+ * Actualizaciones públicas sin pasar por la web de GitHub.
  *
- * WordPress consulta el transient de plugins; aquí inyectamos la última release
- * pública del repo si su versión es mayor que YOLOGISTICO_WC_VERSION. El ZIP
- * debe llamarse yologistico-woocommerce-<versión>.zip (lo genera bin/build-zip.py)
- * y estar adjunto a la release.
+ * 1) Lee update.json público (raw.githubusercontent.com …/update.json).
+ * 2) Si falla, consulta la API pública de Releases.
+ * WordPress descarga el ZIP e instala desde Plugins → Actualizaciones
+ * (o en automático). El dueño de la tienda no entra a GitHub.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 final class YL_Updater {
 
-	const REPO           = 'giankocr/yologistico-woocommerce';
-	const TRANSIENT      = 'yl_github_latest_release';
-	/** 6 horas: evita golpear la API de GitHub en cada carga del escritorio. */
-	const CACHE_TTL = 21600;
-	const ASSET_PREFIX   = 'yologistico-woocommerce-';
-	const RELEASES_API   = 'https://api.github.com/repos/giankocr/yologistico-woocommerce/releases/latest';
-	const RELEASES_PAGE  = 'https://github.com/giankocr/yologistico-woocommerce/releases';
+	const REPO = 'giankocr/yologistico-woocommerce';
+
+	/** Manifiesto versionado en el repo (público). */
+	const UPDATE_JSON_URL = 'https://raw.githubusercontent.com/giankocr/yologistico-woocommerce/main/update.json';
+
+	/** ZIP estable de la última release pública (sin listar releases a mano). */
+	const DOWNLOAD_URL = 'https://github.com/giankocr/yologistico-woocommerce/releases/latest/download/yologistico-woocommerce.zip';
+
+	const RELEASES_API  = 'https://api.github.com/repos/giankocr/yologistico-woocommerce/releases/latest';
+	const DETAILS_URL   = 'https://yologistico.com';
+	const TRANSIENT     = 'yl_public_plugin_update';
+	/** 6 horas. */
+	const CACHE_TTL     = 21600;
+	const ASSET_PREFIX  = 'yologistico-woocommerce-';
 
 	public static function init(): void {
 		add_filter( 'pre_set_site_transient_update_plugins', array( __CLASS__, 'inject_update' ) );
 		add_filter( 'plugins_api', array( __CLASS__, 'plugins_api' ), 20, 3 );
 		add_filter( 'auto_update_plugin', array( __CLASS__, 'allow_auto_update' ), 10, 2 );
 		add_action( 'upgrader_process_complete', array( __CLASS__, 'clear_cache_after_upgrade' ), 10, 2 );
+	}
+
+	/**
+	 * URL pública del ZIP (instalación manual o botón «Descargar»).
+	 */
+	public static function download_url(): string {
+		$release = self::latest_release();
+		if ( is_array( $release ) && '' !== ( $release['zip_url'] ?? '' ) ) {
+			return $release['zip_url'];
+		}
+
+		return self::DOWNLOAD_URL;
 	}
 
 	/**
@@ -45,7 +64,48 @@ final class YL_Updater {
 	}
 
 	/**
-	 * Normaliza el payload de GitHub a versión + ZIP + notas.
+	 * @param  array<string,mixed> $payload  update.json o release de GitHub ya normalizado
+	 * @return array{version:string,zip_url:string,details_url:string,changelog:string}|null
+	 */
+	public static function parse_update_json( array $payload ): ?array {
+		$version = isset( $payload['version'] ) ? self::version_from_tag( (string) $payload['version'] ) : '';
+		if ( '' === $version ) {
+			return null;
+		}
+
+		$zip = '';
+		if ( ! empty( $payload['download_url'] ) && is_string( $payload['download_url'] ) ) {
+			$zip = esc_url_raw( $payload['download_url'], array( 'https' ) );
+		}
+		if ( '' === $zip ) {
+			$zip = self::DOWNLOAD_URL;
+		}
+
+		$details = self::DETAILS_URL;
+		if ( ! empty( $payload['details_url'] ) && is_string( $payload['details_url'] ) ) {
+			$candidate = esc_url_raw( $payload['details_url'], array( 'https' ) );
+			if ( '' !== $candidate ) {
+				$details = $candidate;
+			}
+		}
+
+		$changelog = '';
+		if ( ! empty( $payload['sections']['changelog'] ) && is_string( $payload['sections']['changelog'] ) ) {
+			$changelog = $payload['sections']['changelog'];
+		} elseif ( ! empty( $payload['changelog'] ) && is_string( $payload['changelog'] ) ) {
+			$changelog = $payload['changelog'];
+		}
+
+		return array(
+			'version'     => $version,
+			'zip_url'     => $zip,
+			'details_url' => $details,
+			'changelog'   => $changelog,
+		);
+	}
+
+	/**
+	 * Normaliza el payload de GitHub Releases.
 	 *
 	 * @param  array<string,mixed> $payload
 	 * @return array{version:string,zip_url:string,details_url:string,changelog:string}|null
@@ -55,21 +115,23 @@ final class YL_Updater {
 			return null;
 		}
 
-		$tag = isset( $payload['tag_name'] ) ? (string) $payload['tag_name'] : '';
+		$tag     = isset( $payload['tag_name'] ) ? (string) $payload['tag_name'] : '';
 		$version = self::version_from_tag( $tag );
 		if ( '' === $version ) {
 			return null;
 		}
 
-		$zip = self::zip_url_from_assets( isset( $payload['assets'] ) && is_array( $payload['assets'] ) ? $payload['assets'] : array(), $version );
+		$assets = isset( $payload['assets'] ) && is_array( $payload['assets'] ) ? $payload['assets'] : array();
+		$zip    = self::zip_url_from_assets( $assets, $version );
 		if ( '' === $zip ) {
-			return null;
+			// Nombre estable publicado en cada release.
+			$zip = self::DOWNLOAD_URL;
 		}
 
 		return array(
 			'version'     => $version,
 			'zip_url'     => $zip,
-			'details_url' => isset( $payload['html_url'] ) ? (string) $payload['html_url'] : self::RELEASES_PAGE,
+			'details_url' => self::DETAILS_URL,
 			'changelog'   => isset( $payload['body'] ) ? (string) $payload['body'] : '',
 		);
 	}
@@ -88,15 +150,19 @@ final class YL_Updater {
 	 * @param  list<array<string,mixed>> $assets
 	 */
 	public static function zip_url_from_assets( array $assets, string $version ): string {
-		$expected = self::ASSET_PREFIX . $version . '.zip';
-		foreach ( $assets as $asset ) {
-			$name = isset( $asset['name'] ) ? (string) $asset['name'] : '';
-			$url  = isset( $asset['browser_download_url'] ) ? (string) $asset['browser_download_url'] : '';
-			if ( $name === $expected && '' !== $url ) {
-				return $url;
+		$preferred = array(
+			'yologistico-woocommerce.zip',
+			self::ASSET_PREFIX . $version . '.zip',
+		);
+		foreach ( $preferred as $expected ) {
+			foreach ( $assets as $asset ) {
+				$name = isset( $asset['name'] ) ? (string) $asset['name'] : '';
+				$url  = isset( $asset['browser_download_url'] ) ? (string) $asset['browser_download_url'] : '';
+				if ( $name === $expected && '' !== $url ) {
+					return $url;
+				}
 			}
 		}
-		// Respaldo: cualquier ZIP del prefijo (por si el nombre de archivo no lleva la versión exacta).
 		foreach ( $assets as $asset ) {
 			$name = isset( $asset['name'] ) ? (string) $asset['name'] : '';
 			$url  = isset( $asset['browser_download_url'] ) ? (string) $asset['browser_download_url'] : '';
@@ -145,8 +211,6 @@ final class YL_Updater {
 	}
 
 	/**
-	 * Ficha «Ver detalles» en Plugins → Actualizar.
-	 *
 	 * @param  false|object|array $result
 	 * @param  string             $action
 	 * @param  object|array|null  $args
@@ -164,8 +228,8 @@ final class YL_Updater {
 
 		$release = self::latest_release();
 		$version = $release['version'] ?? YOLOGISTICO_WC_VERSION;
-		$zip     = $release['zip_url'] ?? '';
-		$details = $release['details_url'] ?? self::RELEASES_PAGE;
+		$zip     = $release['zip_url'] ?? self::DOWNLOAD_URL;
+		$details = $release['details_url'] ?? self::DETAILS_URL;
 		$notes   = $release['changelog'] ?? '';
 
 		return (object) array(
@@ -183,11 +247,7 @@ final class YL_Updater {
 				'description' => __( 'Muestra el avance de envíos de YoLogístico y el mapa de entrega en el checkout.', 'yologistico' ),
 				'changelog'   => '' !== $notes
 					? nl2br( esc_html( $notes ) )
-					: sprintf(
-						/* translators: %s: URL de releases */
-						__( 'Notas en <a href="%s" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.', 'yologistico' ),
-						esc_url( $details )
-					),
+					: __( 'Las versiones nuevas se instalan desde Plugins → Actualizaciones.', 'yologistico' ),
 			),
 			'banners'       => array(),
 			'external'      => true,
@@ -195,8 +255,6 @@ final class YL_Updater {
 	}
 
 	/**
-	 * Auto-actualización del cron de WordPress para este plugin (una vez publicada la release).
-	 *
 	 * @param  bool|null   $update
 	 * @param  object|null $item
 	 * @return bool|null
@@ -218,7 +276,7 @@ final class YL_Updater {
 		if ( empty( $options['action'] ) || 'update' !== $options['action'] || empty( $options['type'] ) || 'plugin' !== $options['type'] ) {
 			return;
 		}
-		$plugin = plugin_basename( YOLOGISTICO_WC_FILE );
+		$plugin  = plugin_basename( YOLOGISTICO_WC_FILE );
 		$checked = array();
 		if ( ! empty( $options['plugins'] ) && is_array( $options['plugins'] ) ) {
 			$checked = $options['plugins'];
@@ -244,14 +302,11 @@ final class YL_Updater {
 			}
 		}
 
-		$payload = self::fetch_latest_payload();
-		if ( null === $payload ) {
-			set_transient( self::TRANSIENT, array( 'empty' => true ), self::CACHE_TTL );
-
-			return null;
+		$parsed = self::fetch_from_update_json();
+		if ( null === $parsed ) {
+			$parsed = self::fetch_from_github_api();
 		}
 
-		$parsed = self::parse_release( $payload );
 		if ( null === $parsed ) {
 			set_transient( self::TRANSIENT, array( 'empty' => true ), self::CACHE_TTL );
 
@@ -263,27 +318,39 @@ final class YL_Updater {
 		return $parsed;
 	}
 
+	/** @return array{version:string,zip_url:string,details_url:string,changelog:string}|null */
+	private static function fetch_from_update_json(): ?array {
+		$body = self::http_get_json( self::UPDATE_JSON_URL );
+		if ( null === $body ) {
+			return null;
+		}
+
+		return self::parse_update_json( $body );
+	}
+
+	/** @return array{version:string,zip_url:string,details_url:string,changelog:string}|null */
+	private static function fetch_from_github_api(): ?array {
+		$body = self::http_get_json( self::RELEASES_API );
+		if ( null === $body ) {
+			return null;
+		}
+
+		return self::parse_release( $body );
+	}
+
 	/** @return array<string,mixed>|null */
-	private static function fetch_latest_payload(): ?array {
+	private static function http_get_json( string $url ): ?array {
 		if ( ! function_exists( 'wp_remote_get' ) ) {
 			return null;
 		}
 
-		/*
-		 * Un aviso PHP residual (SSL, DNS, fopen…) de wp_remote_get queda en
-		 * error_get_last(). Con WP_DEBUG + display_errors, admin-header.php
-		 * añade body.php-error y el core aplica:
-		 *   .php-error #adminmenuback, .php-error #adminmenuwrap { margin-top: 2em; }
-		 * → hueco en blanco bajo la barra superior. Limpiamos solo si el aviso
-		 * nació durante esta petición HTTP.
-		 */
 		$before   = function_exists( 'error_get_last' ) ? error_get_last() : null;
 		$response = wp_remote_get(
-			self::RELEASES_API,
+			$url,
 			array(
 				'timeout' => 8,
 				'headers' => array(
-					'Accept'     => 'application/vnd.github+json',
+					'Accept'     => 'application/json',
 					'User-Agent' => 'YoLogistico-WooCommerce/' . YOLOGISTICO_WC_VERSION,
 				),
 			)
@@ -305,8 +372,6 @@ final class YL_Updater {
 	}
 
 	/**
-	 * Quita un warning/notice nuevo para que no active body.php-error en el escritorio.
-	 *
 	 * @param  array{type?:int,message?:string,file?:string,line?:int}|null $before
 	 */
 	public static function discard_new_php_error( $before ): void {
@@ -323,16 +388,14 @@ final class YL_Updater {
 		error_clear_last();
 	}
 
-	/**
-	 * @return object
-	 */
+	/** @return object */
 	private static function plugin_offer( string $version, string $package, string $url ) {
 		return (object) array(
-			'id'            => 'github.com/' . self::REPO,
+			'id'            => 'yologistico-woocommerce',
 			'slug'          => dirname( plugin_basename( YOLOGISTICO_WC_FILE ) ),
 			'plugin'        => plugin_basename( YOLOGISTICO_WC_FILE ),
 			'new_version'   => $version,
-			'url'           => '' !== $url ? $url : self::RELEASES_PAGE,
+			'url'           => '' !== $url ? $url : self::DETAILS_URL,
 			'package'       => $package,
 			'icons'         => array(),
 			'banners'       => array(),

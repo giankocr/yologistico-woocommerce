@@ -61,15 +61,30 @@ final class UpdaterTest extends TestCase {
 		$this->assertNull( YL_Updater::parse_release( $pre ) );
 	}
 
-	public function test_parse_release_exige_zip(): void {
-		$this->assertNull(
-			YL_Updater::parse_release(
-				array(
-					'tag_name' => 'v1.6.0',
-					'assets'   => array(),
-				)
+	public function test_parse_release_sin_assets_usa_url_estable(): void {
+		$parsed = YL_Updater::parse_release(
+			array(
+				'tag_name' => 'v1.6.0',
+				'assets'   => array(),
 			)
 		);
+		$this->assertNotNull( $parsed );
+		$this->assertSame( '1.6.0', $parsed['version'] );
+		$this->assertSame( YL_Updater::DOWNLOAD_URL, $parsed['zip_url'] );
+	}
+
+	public function test_parse_update_json_publico(): void {
+		$parsed = YL_Updater::parse_update_json(
+			array(
+				'version'      => '1.7.2',
+				'download_url' => 'https://github.com/giankocr/yologistico-woocommerce/releases/latest/download/yologistico-woocommerce.zip',
+				'details_url'  => 'https://yologistico.com',
+			)
+		);
+		$this->assertNotNull( $parsed );
+		$this->assertSame( '1.7.2', $parsed['version'] );
+		$this->assertStringContainsString( 'yologistico-woocommerce.zip', $parsed['zip_url'] );
+		$this->assertSame( 'https://yologistico.com', $parsed['details_url'] );
 	}
 
 	public function test_discard_new_php_error_limpia_aviso_nuevo(): void {
