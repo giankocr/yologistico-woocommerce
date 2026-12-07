@@ -50,6 +50,10 @@ python3 bin/i18n.py         # regenera la plantilla .pot y compila los .mo
 python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 ```
 
+## 1.7.3
+
+- Cuando YoLogístico marca el envío como **entregado**, el pedido de WooCommerce pasa a **Completado** solo (no toca cancelados ni reembolsados).
+
 ## 1.7.2
 
 - Actualizaciones **públicas** sin entrar a GitHub: manifiesto `update.json` + ZIP estable `yologistico-woocommerce.zip`; WordPress actualiza desde Plugins.

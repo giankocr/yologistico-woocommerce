@@ -157,9 +157,39 @@ final class YL_Rest {
 			$order->add_order_note( sprintf( __( 'YoLogístico: %s', 'yologistico' ), $snapshot['stage_label'] ), false, false );
 		}
 
+		/*
+		 * Entrega hecha en YoLogístico → pedido Completado en WooCommerce.
+		 * update_status() ya guarda el pedido (incluye el meta de arriba).
+		 */
+		if ( 'delivered' === $snapshot['stage'] && self::complete_order_if_needed( $order ) ) {
+			set_transient( $replay_key, 1, 10 * MINUTE_IN_SECONDS );
+
+			return new WP_REST_Response( array( 'ok' => true, 'order_status' => 'completed' ), 200 );
+		}
+
 		$order->save();
 		set_transient( $replay_key, 1, 10 * MINUTE_IN_SECONDS );
 
 		return new WP_REST_Response( array( 'ok' => true ), 200 );
+	}
+
+	/**
+	 * Pasa el pedido a Completado si aún no está en un estado final.
+	 * No toca cancelados, reembolsados ni fallidos.
+	 */
+	public static function complete_order_if_needed( WC_Order $order ): bool {
+		$status = method_exists( $order, 'get_status' ) ? (string) $order->get_status() : '';
+		$status = preg_replace( '/^wc-/', '', $status );
+
+		if ( in_array( $status, array( 'completed', 'cancelled', 'refunded', 'failed', 'trash' ), true ) ) {
+			return false;
+		}
+
+		$order->update_status(
+			'completed',
+			__( 'Pedido marcado como Completado: YoLogístico confirmó la entrega.', 'yologistico' )
+		);
+
+		return true;
 	}
 }

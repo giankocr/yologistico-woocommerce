@@ -577,6 +577,13 @@ final class YL_Settings {
 						<p><?php esc_html_e( 'Por defecto tú decides: abres el pedido y pulsas «Enviar a YoLogístico». Si marcas estados abajo, el envío se marca solo cuando el pedido pasa a uno de ellos.', 'yologistico' ); ?></p>
 					</div>
 
+					<div class="yl-field yl-field--info" style="margin-bottom:16px">
+						<p class="yl-field__label"><?php esc_html_e( 'Cuando la entrega termina', 'yologistico' ); ?></p>
+						<p class="yl-field__hint" style="margin-bottom:0">
+							<?php esc_html_e( 'Si YoLogístico marca el envío como entregado, este plugin pone el pedido de WooCommerce en Completado solo (no toca pedidos cancelados o reembolsados).', 'yologistico' ); ?>
+						</p>
+					</div>
+
 					<div class="yl-choice-block">
 						<p class="yl-choice-block__title"><?php esc_html_e( 'Enviar automáticamente cuando el pedido esté en:', 'yologistico' ); ?></p>
 						<p class="yl-field__hint"><?php esc_html_e( 'Si no marcas ninguno, solo se envía con el botón del pedido. Lo más habitual es «Procesando».', 'yologistico' ); ?></p>
