@@ -35,6 +35,18 @@ final class YL_Updater {
 	}
 
 	/**
+	 * ZIP con versión fija: no depende del nombre «latest» ni de un asset renombrado.
+	 */
+	public static function versioned_download_url( string $version ): string {
+		$version = self::version_from_tag( $version );
+		if ( '' === $version ) {
+			return self::DOWNLOAD_URL;
+		}
+
+		return 'https://github.com/' . self::REPO . '/releases/download/v' . $version . '/' . self::ASSET_PREFIX . $version . '.zip';
+	}
+
+	/**
 	 * URL pública del ZIP (instalación manual o botón «Descargar»).
 	 */
 	public static function download_url(): string {
@@ -44,6 +56,45 @@ final class YL_Updater {
 		}
 
 		return self::DOWNLOAD_URL;
+	}
+
+	/**
+	 * Enlace de un clic: WordPress descarga e instala solo (update.php).
+	 * Vacío si no hay versión nueva o faltan APIs del escritorio.
+	 */
+	public static function upgrade_url(): string {
+		if ( null === self::available() ) {
+			return '';
+		}
+		if ( ! function_exists( 'wp_nonce_url' ) || ! function_exists( 'self_admin_url' ) ) {
+			return '';
+		}
+
+		// Asegura que Plugins / update.php vean el paquete antes del clic.
+		self::ensure_update_offered();
+
+		$plugin = plugin_basename( YOLOGISTICO_WC_FILE );
+
+		return wp_nonce_url(
+			self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . rawurlencode( $plugin ) ),
+			'upgrade-plugin_' . $plugin
+		);
+	}
+
+	/**
+	 * Inyecta la oferta en el transient de WordPress para que «Actualizar ahora» tenga ZIP.
+	 */
+	public static function ensure_update_offered(): void {
+		if ( ! function_exists( 'get_site_transient' ) || ! function_exists( 'set_site_transient' ) ) {
+			return;
+		}
+
+		$transient = get_site_transient( 'update_plugins' );
+		if ( ! is_object( $transient ) ) {
+			$transient = new stdClass();
+		}
+		$transient = self::inject_update( $transient );
+		set_site_transient( 'update_plugins', $transient );
 	}
 
 	/**
@@ -78,7 +129,8 @@ final class YL_Updater {
 			$zip = esc_url_raw( $payload['download_url'], array( 'https' ) );
 		}
 		if ( '' === $zip ) {
-			$zip = self::DOWNLOAD_URL;
+			// Preferir el ZIP con versión: no depende de /latest/ ni del nombre estable.
+			$zip = self::versioned_download_url( $version );
 		}
 
 		$details = self::DETAILS_URL;
@@ -124,8 +176,7 @@ final class YL_Updater {
 		$assets = isset( $payload['assets'] ) && is_array( $payload['assets'] ) ? $payload['assets'] : array();
 		$zip    = self::zip_url_from_assets( $assets, $version );
 		if ( '' === $zip ) {
-			// Nombre estable publicado en cada release.
-			$zip = self::DOWNLOAD_URL;
+			$zip = self::versioned_download_url( $version );
 		}
 
 		return array(
@@ -150,9 +201,10 @@ final class YL_Updater {
 	 * @param  list<array<string,mixed>> $assets
 	 */
 	public static function zip_url_from_assets( array $assets, string $version ): string {
+		// Primero el ZIP con versión (siempre existió); el nombre estable es secundario.
 		$preferred = array(
-			'yologistico-woocommerce.zip',
 			self::ASSET_PREFIX . $version . '.zip',
+			'yologistico-woocommerce.zip',
 		);
 		foreach ( $preferred as $expected ) {
 			foreach ( $assets as $asset ) {

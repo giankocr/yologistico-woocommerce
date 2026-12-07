@@ -21,6 +21,10 @@ final class UpdaterTest extends TestCase {
 				'browser_download_url' => 'https://example.test/source.zip',
 			),
 			array(
+				'name'                 => 'yologistico-woocommerce.zip',
+				'browser_download_url' => 'https://example.test/yologistico-woocommerce.zip',
+			),
+			array(
 				'name'                 => 'yologistico-woocommerce-1.6.0.zip',
 				'browser_download_url' => 'https://example.test/yologistico-woocommerce-1.6.0.zip',
 			),
@@ -30,6 +34,29 @@ final class UpdaterTest extends TestCase {
 			'https://example.test/yologistico-woocommerce-1.6.0.zip',
 			YL_Updater::zip_url_from_assets( $assets, '1.6.0' )
 		);
+	}
+
+	public function test_versioned_download_url_fija_tag_y_archivo(): void {
+		$this->assertSame(
+			'https://github.com/giankocr/yologistico-woocommerce/releases/download/v1.7.4/yologistico-woocommerce-1.7.4.zip',
+			YL_Updater::versioned_download_url( '1.7.4' )
+		);
+		$this->assertSame(
+			'https://github.com/giankocr/yologistico-woocommerce/releases/download/v1.7.4/yologistico-woocommerce-1.7.4.zip',
+			YL_Updater::versioned_download_url( 'v1.7.4' )
+		);
+	}
+
+	public function test_parse_release_sin_assets_usa_url_con_version(): void {
+		$parsed = YL_Updater::parse_release(
+			array(
+				'tag_name' => 'v1.7.4',
+				'assets'   => array(),
+			)
+		);
+		$this->assertNotNull( $parsed );
+		$this->assertSame( '1.7.4', $parsed['version'] );
+		$this->assertSame( YL_Updater::versioned_download_url( '1.7.4' ), $parsed['zip_url'] );
 	}
 
 	public function test_parse_release_ignora_borradores_y_prereleases(): void {
@@ -59,18 +86,6 @@ final class UpdaterTest extends TestCase {
 		$pre = $base;
 		$pre['prerelease'] = true;
 		$this->assertNull( YL_Updater::parse_release( $pre ) );
-	}
-
-	public function test_parse_release_sin_assets_usa_url_estable(): void {
-		$parsed = YL_Updater::parse_release(
-			array(
-				'tag_name' => 'v1.6.0',
-				'assets'   => array(),
-			)
-		);
-		$this->assertNotNull( $parsed );
-		$this->assertSame( '1.6.0', $parsed['version'] );
-		$this->assertSame( YL_Updater::DOWNLOAD_URL, $parsed['zip_url'] );
 	}
 
 	public function test_parse_update_json_publico(): void {
