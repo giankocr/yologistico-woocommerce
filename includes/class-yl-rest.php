@@ -41,8 +41,17 @@ final class YL_Rest {
 			return new WP_Error( 'yologistico_too_large', __( 'Mensaje demasiado grande.', 'yologistico' ), array( 'status' => 413 ) );
 		}
 
-		if ( ! YL_Signature::verify( $body, (string) $request->get_header( 'x_yologistico_signature' ), YL_Settings::secret() ) ) {
-			return new WP_Error( 'yologistico_bad_signature', __( 'Firma inválida.', 'yologistico' ), array( 'status' => 401 ) );
+		$secret = YL_Settings::secret();
+		if ( '' === $secret ) {
+			return new WP_Error(
+				'yologistico_missing_secret',
+				__( 'Falta el secreto en WooCommerce → YoLogístico. Pégalo desde el panel (Claves).', 'yologistico' ),
+				array( 'status' => 503 )
+			);
+		}
+
+		if ( ! YL_Signature::verify( $body, (string) $request->get_header( 'x_yologistico_signature' ), $secret ) ) {
+			return new WP_Error( 'yologistico_bad_signature', __( 'Firma inválida: el secreto del plugin no coincide con el del panel.', 'yologistico' ), array( 'status' => 401 ) );
 		}
 
 		return true;

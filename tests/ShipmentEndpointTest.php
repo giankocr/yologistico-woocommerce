@@ -75,7 +75,8 @@ final class ShipmentEndpointTest extends TestCase {
 		$GLOBALS['yl_options'] = array();
 		$result                = $this->call( $this->request( array( 'schema_version' => 1, 'external_ref' => '501', 'shipment' => $this->shipment() ), '' ) );
 
-		$this->assertSame( 401, $result->status() );
+		$this->assertSame( 503, $result->status() );
+		$this->assertSame( 'yologistico_missing_secret', $result->code );
 	}
 
 	public function test_guarda_el_envio_limpio_y_anota_el_cambio_de_etapa(): void {
