@@ -1,13 +1,14 @@
 name: Publicar release del plugin
 
-# Al etiquetar vX.Y.Z en main: genera el ZIP, crea la release pública
-# y adjunta el asset estable (yologistico-woocommerce.zip) para que
-# las tiendas actualicen desde WordPress sin abrir GitHub.
+# Tras merge a main: si la versión del plugin aún no tiene release,
+# crea la etiqueta vX.Y.Z y adjunta los ZIP públicos.
+# Así update.json en main y la descarga coinciden sin paso manual.
+# Si la etiqueta/release ya existen (mismo número de versión), no hace nada.
 
 on:
   push:
-    tags:
-      - 'v*.*.*'
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -22,20 +23,49 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Empaquetar ZIP y update.json
-        run: python3 bin/build-zip.py
+      - name: Leer versión del plugin
+        id: ver
+        run: |
+          VERSION="$(grep -E '^ \* Version:' yologistico.php | head -1 | sed -E 's/.*Version:[[:space:]]*//')"
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Versión inválida en yologistico.php: '$VERSION'"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Versión del plugin: $VERSION"
 
-      - name: Crear release pública con ZIPs
+      - name: ¿Ya existe la release?
+        id: exists
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          VERSION="${TAG#v}"
+          TAG="${{ steps.ver.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG ya publicada; no se repite."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG pendiente; se publica ahora."
+          fi
+
+      - name: Empaquetar ZIP y update.json
+        if: steps.exists.outputs.exists == 'false'
+        run: python3 bin/build-zip.py
+
+      - name: Crear etiqueta y release pública con ZIPs
+        if: steps.exists.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          VERSION="${{ steps.ver.outputs.version }}"
           NOTES="YoLogístico para WooCommerce ${VERSION}
 
           Actualización desde WordPress: Plugins → Actualizaciones (o automática).
           Descarga directa del ZIP: no hace falta entrar a la lista de releases."
           gh release create "$TAG" \
+            --target "${GITHUB_SHA}" \
             --title "YoLogístico WooCommerce ${VERSION}" \
             --notes "$NOTES" \
             "dist/yologistico-woocommerce-${VERSION}.zip" \

@@ -34,6 +34,7 @@ Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogís
 
 = 1.7.7 =
 * Quitar enlaces al panel y a descargas; espaciado más cómodo en ajustes.
+* Al merge a main, CI publica sola la etiqueta y los ZIP de descarga.
 
 = 1.7.6 =
 * Ajustes más compactos: menos espacio en blanco y detalles plegados si ya está conectado.
