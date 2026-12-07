@@ -33,24 +33,9 @@ final class YL_Settings {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		add_filter( 'admin_body_class', array( __CLASS__, 'body_class' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( YOLOGISTICO_WC_FILE ), array( __CLASS__, 'plugin_links' ) );
 		// Tras guardar ajustes, asegurar webhooks (también cubre el primer alta).
 		add_action( 'admin_init', array( __CLASS__, 'maybe_sync_webhooks_after_save' ), 99 );
-	}
-
-	/**
-	 * Clase en <body> solo en esta pantalla: el CSS se acota con ella.
-	 *
-	 * @param string $classes
-	 */
-	public static function body_class( $classes ): string {
-		$page = isset( $_GET['page'] ) ? sanitize_key( (string) wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( 'yologistico' === $page ) {
-			$classes .= ' yl-yologistico-admin';
-		}
-
-		return $classes;
 	}
 
 	/**
@@ -90,10 +75,12 @@ final class YL_Settings {
 			return;
 		}
 
+		// Sin dependencias de core: declarar `common` en algunos hosts (Atomic/Jetpack)
+		// reordena hojas del escritorio y deja un hueco bajo la barra superior.
 		wp_enqueue_style(
 			'yologistico-admin-settings',
 			plugins_url( 'assets/css/admin-settings.css', YOLOGISTICO_WC_FILE ),
-			array( 'common' ),
+			array(),
 			YOLOGISTICO_WC_VERSION
 		);
 		wp_enqueue_script(

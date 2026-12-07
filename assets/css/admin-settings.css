@@ -1,16 +1,15 @@
 /**
  * Solo WooCommerce → YoLogístico.
- * Todo va bajo body.yl-yologistico-admin #yl-yologistico-settings
- * para no tocar el resto del escritorio de WordPress.
+ * Todo bajo #yl-yologistico-settings: no tocar barra superior ni menú lateral.
  */
 
 /* Contenedor: el .wrap de WP ya da tipografía y márgenes. */
-body.yl-yologistico-admin #yl-yologistico-settings {
+#yl-yologistico-settings {
 	max-width: 960px;
 }
 
 /* Acciones bajo el título (botones nativos .button). */
-body.yl-yologistico-admin #yl-yologistico-settings .yl-actions {
+#yl-yologistico-settings .yl-actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
@@ -18,21 +17,21 @@ body.yl-yologistico-admin #yl-yologistico-settings .yl-actions {
 }
 
 /* Lista del aviso de estado (clases notice de WP). */
-body.yl-yologistico-admin #yl-yologistico-settings .yl-status-list {
+#yl-yologistico-settings .yl-status-list {
 	margin: 8px 0 0 1.25em;
 	list-style: disc;
 }
 
-body.yl-yologistico-admin #yl-yologistico-settings .yl-status-list li {
+#yl-yologistico-settings .yl-status-list li {
 	margin: 0 0 4px;
 }
 
-body.yl-yologistico-admin #yl-yologistico-settings .yl-status-ok {
+#yl-yologistico-settings .yl-status-ok {
 	color: #007017;
 	font-weight: 600;
 }
 
-body.yl-yologistico-admin #yl-yologistico-settings .yl-status-miss {
+#yl-yologistico-settings .yl-status-miss {
 	color: #b32d2e;
 	font-weight: 600;
 }
@@ -41,7 +40,7 @@ body.yl-yologistico-admin #yl-yologistico-settings .yl-status-miss {
  * Paneles de pestaña: el contenido vive debajo del nav-tab-wrapper nativo.
  * Sin reinventar tipografía: solo contenedor blanco alineado al admin.
  */
-body.yl-yologistico-admin #yl-yologistico-settings .yl-panel {
+#yl-yologistico-settings .yl-panel {
 	margin: 0 0 16px;
 	padding: 8px 16px 4px;
 	background: #fff;
@@ -50,48 +49,48 @@ body.yl-yologistico-admin #yl-yologistico-settings .yl-panel {
 	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 }
 
-body.yl-yologistico-admin #yl-yologistico-settings .yl-panel[hidden] {
+#yl-yologistico-settings .yl-panel[hidden] {
 	display: none !important;
 }
 
-body.yl-yologistico-admin #yl-yologistico-settings .yl-panel > h2 {
+#yl-yologistico-settings .yl-panel > h2 {
 	margin: 12px 0 8px;
 	padding: 0;
 	font-size: 1.3em;
 }
 
-body.yl-yologistico-admin #yl-yologistico-settings .yl-panel > .description {
+#yl-yologistico-settings .yl-panel > .description {
 	margin-top: 0;
 	max-width: 42rem;
 }
 
 /* Guía: pasos y enlaces sin estilos globales. */
-body.yl-yologistico-admin #yl-yologistico-settings .yl-steps {
+#yl-yologistico-settings .yl-steps {
 	max-width: 42rem;
 	margin: 0 0 1em 1.25em;
 }
 
-body.yl-yologistico-admin #yl-yologistico-settings .yl-steps li {
+#yl-yologistico-settings .yl-steps li {
 	margin: 0 0 0.5em;
 }
 
-body.yl-yologistico-admin #yl-yologistico-settings .yl-links {
+#yl-yologistico-settings .yl-links {
 	margin: 0 0 1em;
 	padding: 0;
 	list-style: none;
 	max-width: 42rem;
 }
 
-body.yl-yologistico-admin #yl-yologistico-settings .yl-links li {
+#yl-yologistico-settings .yl-links li {
 	margin: 0 0 0.75em;
 }
 
-body.yl-yologistico-admin #yl-yologistico-settings .yl-links .description {
+#yl-yologistico-settings .yl-links .description {
 	display: block;
 	margin-top: 2px;
 }
 
-body.yl-yologistico-admin #yl-yologistico-settings .yl-footer {
+#yl-yologistico-settings .yl-footer {
 	margin-top: 8px;
 	padding-top: 8px;
 	border-top: 1px solid #dcdcde;
