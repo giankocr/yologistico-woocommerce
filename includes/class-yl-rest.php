@@ -1,6 +1,6 @@
 <?php
 /**
- * POST /wp-json/yologistico/v1/shipment — YoLogístico envía el avance de un pedido.
+ * POST /wp-json/yologistico/v1/shipment — YoLogistico envía el avance de un pedido.
  *
  * Seguridad:
  * - Firma `t=…,v1=…` con el secreto compartido y ventana de ±300 s.
@@ -21,7 +21,7 @@ final class YL_Rest {
 		/*
 		 * JWT Auth, Wordfence, etc. suelen devolver 401 en rest_authentication_errors
 		 * ANTES de nuestro permission_callback. Sin este bypass la firma nunca se comprueba
-		 * y YoLogístico solo ve «plugin respondió 401».
+		 * y YoLogistico solo ve «plugin respondió 401».
 		 */
 		add_filter( 'rest_authentication_errors', array( __CLASS__, 'allow_signed_routes' ), 99 );
 	}
@@ -90,7 +90,7 @@ final class YL_Rest {
 		if ( '' === $secret ) {
 			return new WP_Error(
 				'yologistico_missing_secret',
-				__( 'Falta la clave de seguridad en WooCommerce → YoLogístico. Pégala desde el panel (Claves → Generar clave nueva).', 'yologistico' ),
+				__( 'Falta la clave de seguridad en WooCommerce → YoLogistico. Pégala desde el panel (Claves → Generar clave nueva).', 'yologistico' ),
 				array( 'status' => 503 )
 			);
 		}
@@ -154,11 +154,11 @@ final class YL_Rest {
 
 		if ( $previous_stage !== $snapshot['stage'] && '' !== $snapshot['stage_label'] ) {
 			/* translators: %s: etapa del envío, p. ej. «En camino al comprador». */
-			$order->add_order_note( sprintf( __( 'YoLogístico: %s', 'yologistico' ), $snapshot['stage_label'] ), false, false );
+			$order->add_order_note( sprintf( __( 'YoLogistico: %s', 'yologistico' ), $snapshot['stage_label'] ), false, false );
 		}
 
 		/*
-		 * Entrega hecha en YoLogístico → pedido Completado en WooCommerce.
+		 * Entrega hecha en YoLogistico → pedido Completado en WooCommerce.
 		 * update_status() ya guarda el pedido (incluye el meta de arriba).
 		 */
 		if ( 'delivered' === $snapshot['stage'] && self::complete_order_if_needed( $order ) ) {
@@ -187,7 +187,7 @@ final class YL_Rest {
 
 		$order->update_status(
 			'completed',
-			__( 'Pedido marcado como Completado: YoLogístico confirmó la entrega.', 'yologistico' )
+			__( 'Pedido marcado como Completado: YoLogistico confirmó la entrega.', 'yologistico' )
 		);
 
 		return true;

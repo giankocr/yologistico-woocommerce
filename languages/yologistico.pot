@@ -5,7 +5,7 @@ msgstr ""
 "X-Domain: yologistico\n"
 
 #: includes/class-yl-admin-order.php:37 includes/class-yl-settings.php:240 includes/class-yl-settings.php:241 includes/class-yl-settings.php:435
-msgid "YoLogístico"
+msgid "YoLogistico"
 msgstr ""
 
 #: includes/class-yl-admin-order.php:46
@@ -13,15 +13,15 @@ msgid "No se puede modificar porque el envío ya está en ruta. Comunícate con 
 msgstr ""
 
 #: includes/class-yl-admin-order.php:65
-msgid "Envío a YoLogístico"
+msgid "Envío a YoLogistico"
 msgstr ""
 
 #: includes/class-yl-admin-order.php:67
-msgid "Este pedido ya tiene trabajo en YoLogístico."
+msgid "Este pedido ya tiene trabajo en YoLogistico."
 msgstr ""
 
 #: includes/class-yl-admin-order.php:71
-msgid "Marcado para la cola. Si no aparece en YoLogístico, pulsa Reenviar."
+msgid "Marcado para la cola. Si no aparece en YoLogistico, pulsa Reenviar."
 msgstr ""
 
 #: includes/class-yl-admin-order.php:73
@@ -29,11 +29,11 @@ msgid "Marcado el %s"
 msgstr ""
 
 #: includes/class-yl-admin-order.php:76
-msgid "El pedido llega solo a la cola de YoLogístico por webhook. Usa el botón solo si no apareció allí."
+msgid "El pedido llega solo a la cola de YoLogistico por webhook. Usa el botón solo si no apareció allí."
 msgstr ""
 
 #: includes/class-yl-admin-order.php:78
-msgid "Reenviar a YoLogístico"
+msgid "Reenviar a YoLogistico"
 msgstr ""
 
 #: includes/class-yl-admin-order.php:82
@@ -49,7 +49,7 @@ msgid "Punto de entrega"
 msgstr ""
 
 #: includes/class-yl-admin-order.php:104
-msgid "Si cambias el pin o los datos de envío del pedido y guardas, YoLogístico actualiza el trabajo (solo antes de salir en ruta)."
+msgid "Si cambias el pin o los datos de envío del pedido y guardas, YoLogistico actualiza el trabajo (solo antes de salir en ruta)."
 msgstr ""
 
 #: includes/class-yl-admin-order.php:105 includes/class-yl-settings.php:674
@@ -85,11 +85,11 @@ msgid "Las coordenadas del punto de entrega no son válidas."
 msgstr ""
 
 #: includes/class-yl-admin-order.php:207
-msgid "Punto de entrega actualizado. Al guardar el pedido, YoLogístico recibe el cambio si el envío aún no está en ruta."
+msgid "Punto de entrega actualizado. Al guardar el pedido, YoLogistico recibe el cambio si el envío aún no está en ruta."
 msgstr ""
 
 #: includes/class-yl-admin-order.php:320
-msgid "La entrega avanzó sin que se cerrara la recogida. YoLogístico lo está revisando."
+msgid "La entrega avanzó sin que se cerrara la recogida. YoLogistico lo está revisando."
 msgstr ""
 
 #: includes/class-yl-admin-order.php:330
@@ -245,7 +245,7 @@ msgid "No encontramos ese pedido."
 msgstr ""
 
 #: includes/class-yl-dispatch.php:107
-msgid "Pedido actualizado hacia YoLogístico. Si no estaba en la cola, debería aparecer en breve."
+msgid "Pedido actualizado hacia YoLogistico. Si no estaba en la cola, debería aparecer en breve."
 msgstr ""
 
 #: includes/class-yl-locations.php:84
@@ -257,7 +257,7 @@ msgid "Mensaje demasiado grande."
 msgstr ""
 
 #: includes/class-yl-rest.php:93
-msgid "Falta la clave de seguridad en WooCommerce → YoLogístico. Pégala desde el panel (Claves → Generar clave nueva)."
+msgid "Falta la clave de seguridad en WooCommerce → YoLogistico. Pégala desde el panel (Claves → Generar clave nueva)."
 msgstr ""
 
 #: includes/class-yl-rest.php:99
@@ -281,11 +281,11 @@ msgid "El envío no tiene un formato válido."
 msgstr ""
 
 #: includes/class-yl-rest.php:157
-msgid "YoLogístico: %s"
+msgid "YoLogistico: %s"
 msgstr ""
 
 #: includes/class-yl-rest.php:190
-msgid "Pedido marcado como Completado: YoLogístico confirmó la entrega."
+msgid "Pedido marcado como Completado: YoLogistico confirmó la entrega."
 msgstr ""
 
 #: includes/class-yl-settings.php:74
@@ -345,11 +345,11 @@ msgid "Mapa"
 msgstr ""
 
 #: includes/class-yl-settings.php:444
-msgid "Tu tienda está lista para enviar pedidos a YoLogístico."
+msgid "Tu tienda está lista para enviar pedidos a YoLogistico."
 msgstr ""
 
 #: includes/class-yl-settings.php:445
-msgid "Pega aquí los datos de conexión que te entregó YoLogístico."
+msgid "Pega aquí los datos de conexión que te entregó YoLogistico."
 msgstr ""
 
 #: includes/class-yl-settings.php:450
@@ -397,7 +397,7 @@ msgid "Clave"
 msgstr ""
 
 #: includes/class-yl-settings.php:530
-msgid "Secciones de YoLogístico"
+msgid "Secciones de YoLogistico"
 msgstr ""
 
 #: includes/class-yl-settings.php:545
@@ -405,7 +405,7 @@ msgid "Datos de conexión"
 msgstr ""
 
 #: includes/class-yl-settings.php:546
-msgid "Usa exactamente los valores que te envió YoLogístico. No uses las claves ck_ / cs_ de WooCommerce."
+msgid "Usa exactamente los valores que te envió YoLogistico. No uses las claves ck_ / cs_ de WooCommerce."
 msgstr ""
 
 #: includes/class-yl-settings.php:553
@@ -433,7 +433,7 @@ msgid "Cuándo marcar el envío"
 msgstr ""
 
 #: includes/class-yl-settings.php:587
-msgid "Los pedidos llegan solos a la cola de YoLogístico por webhook. Aquí solo eliges estados en los que además se marca el pedido (útil si quieres un reintento automático). Cuando la entrega termina, el pedido pasa a Completado solo."
+msgid "Los pedidos llegan solos a la cola de YoLogistico por webhook. Aquí solo eliges estados en los que además se marca el pedido (útil si quieres un reintento automático). Cuando la entrega termina, el pedido pasa a Completado solo."
 msgstr ""
 
 #: includes/class-yl-settings.php:591
@@ -501,7 +501,7 @@ msgid "Pega los datos de conexión"
 msgstr ""
 
 #: includes/class-yl-settings.php:708
-msgid "En la pestaña Conectar, ingresa el código, la dirección y la clave que te dio YoLogístico."
+msgid "En la pestaña Conectar, ingresa el código, la dirección y la clave que te dio YoLogistico."
 msgstr ""
 
 #: includes/class-yl-settings.php:714
@@ -521,7 +521,7 @@ msgid "Guardar cambios"
 msgstr ""
 
 #: includes/class-yl-updater.php:306
-msgid "Muestra el avance de envíos de YoLogístico y el mapa de entrega en el checkout."
+msgid "Muestra el avance de envíos de YoLogistico y el mapa de entrega en el checkout."
 msgstr ""
 
 #: includes/class-yl-updater.php:309
@@ -541,19 +541,19 @@ msgid "La dirección de conexión debe empezar por https://"
 msgstr ""
 
 #: includes/class-yl-webhooks.php:91
-msgid "YoLogístico · Pedido creado"
+msgid "YoLogistico · Pedido creado"
 msgstr ""
 
 #: includes/class-yl-webhooks.php:92
-msgid "YoLogístico · Pedido actualizado"
+msgid "YoLogistico · Pedido actualizado"
 msgstr ""
 
 #: includes/class-yl-webhooks.php:93
-msgid "YoLogístico · Pedido eliminado"
+msgid "YoLogistico · Pedido eliminado"
 msgstr ""
 
 #: includes/class-yl-webhooks.php:126
-msgid "Conexión automática lista: los pedidos se avisarán solos a YoLogístico."
+msgid "Conexión automática lista: los pedidos se avisarán solos a YoLogistico."
 msgstr ""
 
 #: includes/class-yl-webhooks.php:135
@@ -585,5 +585,5 @@ msgid "Avisos automáticos: %1$d de %2$d listos"
 msgstr ""
 
 #: yologistico.php:72
-msgid "YoLogístico necesita WooCommerce activo."
+msgid "YoLogistico necesita WooCommerce activo."
 msgstr ""

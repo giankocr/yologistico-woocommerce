@@ -1,6 +1,6 @@
 <?php
 /**
- * Ajustes: WooCommerce → YoLogístico.
+ * Ajustes: WooCommerce → YoLogistico.
  *
  * Pantalla pensada para quien gestiona la tienda (no para desarrolladores):
  * lenguaje sencillo, checklist de conexión y pestañas cortas.
@@ -83,7 +83,7 @@ final class YL_Settings {
 	}
 
 	/**
-	 * CSS/JS solo en WooCommerce → YoLogístico (no en el resto del admin).
+	 * CSS/JS solo en WooCommerce → YoLogistico (no en el resto del admin).
 	 *
 	 * Se comprueba el hook Y `page=yologistico` por si Woo cambia el sufijo del hook.
 	 */
@@ -128,7 +128,7 @@ final class YL_Settings {
 		return in_array( $tab, self::tabs(), true ) ? $tab : 'connection';
 	}
 
-	/** Si acabamos de guardar la página de YoLogístico, sincroniza avisos automáticos. */
+	/** Si acabamos de guardar la página de YoLogistico, sincroniza avisos automáticos. */
 	public static function maybe_sync_webhooks_after_save(): void {
 		if ( empty( $_GET['settings-updated'] ) || empty( $_GET['page'] ) || 'yologistico' !== $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return;
@@ -145,7 +145,7 @@ final class YL_Settings {
 	}
 
 	/**
-	 * Estados en los que se marca automáticamente «enviar a YoLogístico».
+	 * Estados en los que se marca automáticamente «enviar a YoLogistico».
 	 * Lista vacía = el gestor debe pulsar el botón en cada pedido.
 	 *
 	 * @return list<string>
@@ -237,8 +237,8 @@ final class YL_Settings {
 	public static function menu(): void {
 		add_submenu_page(
 			'woocommerce',
-			__( 'YoLogístico', 'yologistico' ),
-			__( 'YoLogístico', 'yologistico' ),
+			__( 'YoLogistico', 'yologistico' ),
+			__( 'YoLogistico', 'yologistico' ),
 			'manage_woocommerce',
 			'yologistico',
 			array( __CLASS__, 'render' )
@@ -432,7 +432,7 @@ final class YL_Settings {
 					<img
 						class="yl-hero__logo"
 						src="<?php echo esc_url( self::img_url( 'logo.svg' ) ); ?>"
-						alt="<?php echo esc_attr__( 'YoLogístico', 'yologistico' ); ?>"
+						alt="<?php echo esc_attr__( 'YoLogistico', 'yologistico' ); ?>"
 						width="220"
 						height="38"
 						decoding="async"
@@ -441,8 +441,8 @@ final class YL_Settings {
 					<p class="yl-hero__lead">
 						<?php
 						echo $ready
-							? esc_html__( 'Tu tienda está lista para enviar pedidos a YoLogístico.', 'yologistico' )
-							: esc_html__( 'Pega aquí los datos de conexión que te entregó YoLogístico.', 'yologistico' );
+							? esc_html__( 'Tu tienda está lista para enviar pedidos a YoLogistico.', 'yologistico' )
+							: esc_html__( 'Pega aquí los datos de conexión que te entregó YoLogistico.', 'yologistico' );
 						?>
 					</p>
 				</div>
@@ -527,7 +527,7 @@ final class YL_Settings {
 				</div>
 			</section>
 
-			<nav class="yl-tabs nav-tab-wrapper wp-clearfix" aria-label="<?php esc_attr_e( 'Secciones de YoLogístico', 'yologistico' ); ?>">
+			<nav class="yl-tabs nav-tab-wrapper wp-clearfix" aria-label="<?php esc_attr_e( 'Secciones de YoLogistico', 'yologistico' ); ?>">
 				<?php foreach ( $tab_labels as $tab_id => $label ) : ?>
 					<a
 						href="<?php echo esc_url( $settings_url . '&yl_tab=' . rawurlencode( $tab_id ) ); ?>"
@@ -543,7 +543,7 @@ final class YL_Settings {
 				<section class="yl-panel" data-yl-panel="connection" <?php echo 'connection' === $active_tab ? '' : 'hidden'; ?>>
 					<div class="yl-panel__intro">
 						<h2><?php esc_html_e( 'Datos de conexión', 'yologistico' ); ?></h2>
-						<p><?php esc_html_e( 'Usa exactamente los valores que te envió YoLogístico. No uses las claves ck_ / cs_ de WooCommerce.', 'yologistico' ); ?></p>
+						<p><?php esc_html_e( 'Usa exactamente los valores que te envió YoLogistico. No uses las claves ck_ / cs_ de WooCommerce.', 'yologistico' ); ?></p>
 					</div>
 
 					<div class="yl-fields">
@@ -584,7 +584,7 @@ final class YL_Settings {
 				<section class="yl-panel" data-yl-panel="dispatch" <?php echo 'dispatch' === $active_tab ? '' : 'hidden'; ?>>
 					<div class="yl-panel__intro">
 						<h2><?php esc_html_e( 'Cuándo marcar el envío', 'yologistico' ); ?></h2>
-						<p><?php esc_html_e( 'Los pedidos llegan solos a la cola de YoLogístico por webhook. Aquí solo eliges estados en los que además se marca el pedido (útil si quieres un reintento automático). Cuando la entrega termina, el pedido pasa a Completado solo.', 'yologistico' ); ?></p>
+						<p><?php esc_html_e( 'Los pedidos llegan solos a la cola de YoLogistico por webhook. Aquí solo eliges estados en los que además se marca el pedido (útil si quieres un reintento automático). Cuando la entrega termina, el pedido pasa a Completado solo.', 'yologistico' ); ?></p>
 					</div>
 
 					<div class="yl-choice-block">
@@ -705,7 +705,7 @@ final class YL_Settings {
 							<span class="yl-guide__num">2</span>
 							<div>
 								<strong><?php esc_html_e( 'Pega los datos de conexión', 'yologistico' ); ?></strong>
-								<p><?php esc_html_e( 'En la pestaña Conectar, ingresa el código, la dirección y la clave que te dio YoLogístico.', 'yologistico' ); ?></p>
+								<p><?php esc_html_e( 'En la pestaña Conectar, ingresa el código, la dirección y la clave que te dio YoLogistico.', 'yologistico' ); ?></p>
 							</div>
 						</li>
 						<li class="yl-guide__step">

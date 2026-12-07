@@ -2,7 +2,7 @@
 /**
  * Limpieza al borrar el plugin (no al solo desactivarlo).
  *
- * - Opciones y webhooks que creó YoLogístico
+ * - Opciones y webhooks que creó YoLogistico
  * - Transients de geocodificación, avisos y deduplicación de eventos
  * - Ubicaciones guardadas del comprador (user meta del plugin)
  *

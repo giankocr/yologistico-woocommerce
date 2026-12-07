@@ -1,6 +1,6 @@
-# YoLogístico para WooCommerce
+# YoLogistico para WooCommerce
 
-Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y la **entrega** que hace YoLogístico, da al comprador el botón «Seguir mi envío» y (opcional) un **mapa OpenStreetMap** en el checkout para marcar la ubicación exacta.
+Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y la **entrega** que hace YoLogistico, da al comprador el botón «Seguir mi envío» y (opcional) un **mapa OpenStreetMap** en el checkout para marcar la ubicación exacta.
 
 > Parte del Plan 3 (tiendas en línea). El plugin **registra solo** los webhooks nativos de WooCommerce, **muestra** el avance y **guarda** `_yologistico_lat` / `_yologistico_lng` en el pedido.
 
@@ -9,8 +9,8 @@ Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y 
 | Pieza | Detalle |
 |---|---|
 | Webhooks | Al guardar ID + URL + secreto del panel, crea/actualiza `order.created`, `order.updated` y `order.deleted`. No hay que crearlos a mano. Al desactivar se pausan; al desinstalar se borran con el resto de opciones y transients. |
-| Caja en el pedido | Tarjetas de Recogida/Entrega con avance. Botón «Reenviar a YoLogístico» también si ya está marcado (fuerza otro `order.updated`). Punto de entrega editable mientras no esté en ruta; si ya salió, aviso de contactar al centro de control. |
-| Llegada a YoLogístico | Automática por webhook (`order.created` / `order.updated`): el pedido cae en la **cola online** sin fecha ni unidad. «Recuperar pedidos» en el panel es solo respaldo. |
+| Caja en el pedido | Tarjetas de Recogida/Entrega con avance. Botón «Reenviar a YoLogistico» también si ya está marcado (fuerza otro `order.updated`). Punto de entrega editable mientras no esté en ruta; si ya salió, aviso de contactar al centro de control. |
+| Llegada a YoLogistico | Automática por webhook (`order.created` / `order.updated`): el pedido cae en la **cola online** sin fecha ni unidad. «Recuperar pedidos» en el panel es solo respaldo. |
 | Comprador | Etapa y botón «Seguir mi envío» en Mi cuenta → Pedidos y en los correos del pedido. |
 | Mapa de entrega | Leaflet + Nominatim (proxy AJAX). Checkout clásico, shortcode `[yologistico_delivery_map]` y checkout por bloques (Store API `extensions.yologistico`). El cliente puede guardar varias ubicaciones; se recuerda la última y se puede cambiar por pedido. |
 | Endpoint | `POST /wp-json/yologistico/v1/shipment`, firmado. |
@@ -34,12 +34,12 @@ Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y 
    (enlace directo; no hace falta navegar por GitHub).
 2. WordPress → Plugins → Añadir nuevo → Subir plugin → Activar.
    - Si el plugin **ya está instalado**, WordPress ofrece la actualización en **Plugins → Actualizaciones** (o la instala solo). El dueño de la tienda no entra a GitHub.
-3. En el panel de YoLogístico: Ajustes → **Tiendas en línea** → Conectar tienda → WooCommerce. Copia el **ID**, la **dirección del webhook** y el **secreto** (se muestra una sola vez).
-4. En WooCommerce → **YoLogístico**, pega ID, URL del webhook y secreto → **Guardar**. El plugin crea solo los 3 webhooks (no hace falta Ajustes → Avanzado → Webhooks).
-5. Opcional (para «Recuperar pedidos» y para escribir sin plugin): WooCommerce → Ajustes → Avanzado → API REST → clave de Lectura/Escritura, y pégala en «Claves» en el panel de YoLogístico.
-6. En el panel de YoLogístico, en la tienda, marca «La tienda tiene el plugin de YoLogístico» y enciende «Recibir pedidos».
+3. En el panel de YoLogistico: Ajustes → **Tiendas en línea** → Conectar tienda → WooCommerce. Copia el **ID**, la **dirección del webhook** y el **secreto** (se muestra una sola vez).
+4. En WooCommerce → **YoLogistico**, pega ID, URL del webhook y secreto → **Guardar**. El plugin crea solo los 3 webhooks (no hace falta Ajustes → Avanzado → Webhooks).
+5. Opcional (para «Recuperar pedidos» y para escribir sin plugin): WooCommerce → Ajustes → Avanzado → API REST → clave de Lectura/Escritura, y pégala en «Claves» en el panel de YoLogistico.
+6. En el panel de YoLogistico, en la tienda, marca «La tienda tiene el plugin de YoLogistico» y enciende «Recibir pedidos».
 
-Requisitos del lado de YoLogístico: la llave global `ECOMMERCE_INTEGRATIONS_ENABLED=true` y la funcionalidad «Tiendas en línea» encendida en la organización (las dos están apagadas por defecto).
+Requisitos del lado de YoLogistico: la llave global `ECOMMERCE_INTEGRATIONS_ENABLED=true` y la funcionalidad «Tiendas en línea» encendida en la organización (las dos están apagadas por defecto).
 
 ## Desarrollo
 
@@ -53,6 +53,10 @@ python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 Los archivos en `assets/img/` son copias del isotipo/logo oficiales de `brand/`
 (en el monorepo). Si la marca cambia, vuelve a copiarlos desde ahí; no se regeneran
 solo en este repo.
+
+## 1.7.10
+
+- Nombre de marca unificado a **YoLogistico** (sin tilde), alineado con `brand/`.
 
 ## 1.7.9
 
@@ -80,12 +84,12 @@ solo en este repo.
 
 ## 1.7.4
 
-- Botón **Actualizar ahora** en WooCommerce → YoLogístico: WordPress descarga e instala solo.
+- Botón **Actualizar ahora** en WooCommerce → YoLogistico: WordPress descarga e instala solo.
 - El manifiesto apunta al ZIP con versión (`…/vX.Y.Z/yologistico-woocommerce-X.Y.Z.zip`) para evitar 404.
 
 ## 1.7.3
 
-- Cuando YoLogístico marca el envío como **entregado**, el pedido de WooCommerce pasa a **Completado** solo (no toca cancelados ni reembolsados).
+- Cuando YoLogistico marca el envío como **entregado**, el pedido de WooCommerce pasa a **Completado** solo (no toca cancelados ni reembolsados).
 
 ## 1.7.2
 
