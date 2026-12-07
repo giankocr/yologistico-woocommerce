@@ -8,7 +8,8 @@ Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y 
 
 | Pieza | Detalle |
 |---|---|
-| Caja en el pedido | Tarjetas «Recogida en el comercio» y «Entrega al comprador» (o solo Entrega en modo de un solo trabajo): estado con color y texto, fecha o «Sin programar todavía», ventana, unidad, pasos y campos que la empresa decidió compartir, motivo si falló. Punto de entrega editable mientras el envío no esté en ruta; si ya salió, aviso de contactar al centro de control. |
+| Caja en el pedido | Botón «Enviar a YoLogístico» (o estados automáticos en Ajustes). Tarjetas de Recogida/Entrega con avance. Punto de entrega editable mientras no esté en ruta; si ya salió, aviso de contactar al centro de control. |
+| Quién decide el envío | El gestor de la tienda. Por defecto no se crea trabajo al nacer el pedido; hace falta el botón o configurar estados (p. ej. `processing`, `on-hold`). |
 | Comprador | Etapa y botón «Seguir mi envío» en Mi cuenta → Pedidos y en los correos del pedido. |
 | Mapa de entrega | Leaflet + Nominatim (proxy AJAX). Checkout clásico, shortcode `[yologistico_delivery_map]` y checkout por bloques (Store API `extensions.yologistico`). El cliente puede guardar varias ubicaciones; se recuerda la última y se puede cambiar por pedido. |
 | Endpoint | `POST /wp-json/yologistico/v1/shipment`, firmado. |
@@ -27,7 +28,7 @@ Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y 
 
 ## Instalar (en una tienda de pruebas)
 
-1. Descarga `yologistico-woocommerce-1.2.0.zip` de la sección *Releases* de este repositorio (o genera el tuyo, abajo).
+1. Descarga `yologistico-woocommerce-1.3.0.zip` de la sección *Releases* de este repositorio (o genera el tuyo, abajo).
 2. WordPress → Plugins → Añadir nuevo → Subir plugin → Activar.
 3. En el panel de YoLogístico: Ajustes → **Tiendas en línea** → Conectar tienda → WooCommerce. Copia el **ID**, la **dirección del webhook** y el **secreto** (se muestra una sola vez).
 4. En WooCommerce → Ajustes → Avanzado → **Webhooks**, crea tres webhooks (Pedido creado, Pedido actualizado, Pedido eliminado) con la dirección y el secreto de YoLogístico, API v3, estado Activo.

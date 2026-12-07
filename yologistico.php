@@ -3,7 +3,7 @@
  * Plugin Name:       YoLogístico para WooCommerce
  * Plugin URI:        https://yologistico.com
  * Description:       Muestra el avance de envíos de YoLogístico y permite marcar la ubicación exacta de entrega en el checkout (OpenStreetMap).
- * Version:           1.2.0
+ * Version:           1.3.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            YoLogístico
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'YOLOGISTICO_WC_VERSION', '1.2.0' );
+define( 'YOLOGISTICO_WC_VERSION', '1.3.0' );
 define( 'YOLOGISTICO_WC_FILE', __FILE__ );
 define( 'YOLOGISTICO_WC_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -28,6 +28,7 @@ require_once YOLOGISTICO_WC_DIR . 'includes/class-yl-locations.php';
 require_once YOLOGISTICO_WC_DIR . 'includes/class-yl-settings.php';
 require_once YOLOGISTICO_WC_DIR . 'includes/class-yl-rest.php';
 require_once YOLOGISTICO_WC_DIR . 'includes/class-yl-admin-order.php';
+require_once YOLOGISTICO_WC_DIR . 'includes/class-yl-dispatch.php';
 require_once YOLOGISTICO_WC_DIR . 'includes/class-yl-customer.php';
 require_once YOLOGISTICO_WC_DIR . 'includes/class-yl-checkout-map.php';
 
@@ -65,6 +66,7 @@ add_action(
 		YL_Settings::init();
 		YL_Rest::init();
 		YL_Admin_Order::init();
+		YL_Dispatch::init();
 		YL_Customer::init();
 		YL_Checkout_Map::init();
 	}

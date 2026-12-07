@@ -19,10 +19,61 @@ final class YL_Settings {
 	const OPTION_MAP_LAT       = 'yologistico_map_default_lat';
 	const OPTION_MAP_LNG       = 'yologistico_map_default_lng';
 	const OPTION_MAP_MAX       = 'yologistico_map_max_locations';
+	/** Estados de Woo (sin prefijo wc-) que marcan el envío solos. Vacío = solo manual. */
+	const OPTION_AUTO_DISPATCH = 'yologistico_auto_dispatch_statuses';
 
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
+	}
+
+	/**
+	 * Estados en los que se marca automáticamente «enviar a YoLogístico».
+	 * Lista vacía = el gestor debe pulsar el botón en cada pedido.
+	 *
+	 * @return list<string>
+	 */
+	public static function auto_dispatch_statuses(): array {
+		$raw = get_option( self::OPTION_AUTO_DISPATCH, array() );
+		if ( is_string( $raw ) ) {
+			$raw = array_filter( array_map( 'trim', explode( ',', $raw ) ) );
+		}
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+
+		$allowed = array_keys( self::wc_status_choices() );
+		$out     = array();
+		foreach ( $raw as $status ) {
+			$status = strtolower( preg_replace( '/^wc-/', '', (string) $status ) );
+			if ( '' !== $status && in_array( $status, $allowed, true ) ) {
+				$out[] = $status;
+			}
+		}
+
+		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * @return array<string,string> slug => etiqueta
+	 */
+	public static function wc_status_choices(): array {
+		if ( function_exists( 'wc_get_order_statuses' ) ) {
+			$out = array();
+			foreach ( wc_get_order_statuses() as $key => $label ) {
+				$slug         = preg_replace( '/^wc-/', '', (string) $key );
+				$out[ $slug ] = (string) $label;
+			}
+
+			return $out;
+		}
+
+		return array(
+			'pending'    => 'Pending payment',
+			'processing' => 'Processing',
+			'on-hold'    => 'On hold',
+			'completed'  => 'Completed',
+		);
 	}
 
 	public static function secret(): string {
@@ -167,6 +218,45 @@ final class YL_Settings {
 				'sanitize_callback' => static fn ( $value ) => max( 1, min( 20, (int) $value ) ),
 			)
 		);
+		register_setting(
+			'yologistico',
+			self::OPTION_AUTO_DISPATCH,
+			array(
+				'type'              => 'array',
+				'default'           => array(),
+				'sanitize_callback' => static function ( $value ) {
+					// Select múltiple vacío no envía la clave: el flag _submitted fuerza [].
+					if ( isset( $_POST[ YL_Settings::OPTION_AUTO_DISPATCH . '_submitted' ] ) && ! is_array( $value ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+						$value = array();
+					}
+					if ( ! is_array( $value ) ) {
+						return array();
+					}
+					$allowed = array_keys( YL_Settings::wc_status_choices() );
+					$out     = array();
+					foreach ( $value as $status ) {
+						$status = strtolower( preg_replace( '/^wc-/', '', (string) $status ) );
+						if ( in_array( $status, $allowed, true ) ) {
+							$out[] = $status;
+						}
+					}
+
+					return array_values( array_unique( $out ) );
+				},
+			)
+		);
+
+		// Select múltiple vacío: options.php no manda la clave; forzamos [].
+		add_filter(
+			'pre_update_option_' . self::OPTION_AUTO_DISPATCH,
+			static function ( $value ) {
+				if ( ! empty( $_POST[ YL_Settings::OPTION_AUTO_DISPATCH . '_submitted' ] ) && ! isset( $_POST[ YL_Settings::OPTION_AUTO_DISPATCH ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+					return array();
+				}
+
+				return $value;
+			}
+		);
 	}
 
 	public static function render(): void {
@@ -208,6 +298,36 @@ final class YL_Settings {
 						<td>
 							<input type="hidden" name="<?php echo esc_attr( self::OPTION_EMAILS ); ?>" value="no" />
 							<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_EMAILS ); ?>" value="yes" <?php checked( self::show_in_emails() ); ?> /> <?php esc_html_e( 'Incluir el enlace «Seguir mi envío» en los correos del pedido', 'yologistico' ); ?></label>
+						</td>
+					</tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Cuándo crear el envío en YoLogístico', 'yologistico' ); ?></h2>
+				<p style="max-width:720px">
+					<?php esc_html_e( 'Por defecto el gestor debe pulsar «Enviar a YoLogístico» en cada pedido. Si marcas estados abajo, al pasar el pedido a uno de ellos se marca solo (sigue haciendo falta el webhook Pedido actualizado).', 'yologistico' ); ?>
+				</p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="yl-auto-dispatch"><?php esc_html_e( 'Envío automático al pasar a', 'yologistico' ); ?></label></th>
+						<td>
+							<?php $selected = self::auto_dispatch_statuses(); ?>
+							<select
+								id="yl-auto-dispatch"
+								name="<?php echo esc_attr( self::OPTION_AUTO_DISPATCH ); ?>[]"
+								multiple
+								size="6"
+								style="min-width:280px;height:auto"
+							>
+								<?php foreach ( self::wc_status_choices() as $slug => $label ) : ?>
+									<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( in_array( $slug, $selected, true ) ); ?>>
+										<?php echo esc_html( $label . ' (' . $slug . ')' ); ?>
+									</option>
+								<?php endforeach; ?>
+							</select>
+							<input type="hidden" name="<?php echo esc_attr( self::OPTION_AUTO_DISPATCH ); ?>_submitted" value="1" />
+							<p class="description">
+								<?php esc_html_e( 'Sin selección (Ctrl/Cmd+clic para quitar): solo el botón del pedido. Ejemplo: processing y/o on-hold.', 'yologistico' ); ?>
+							</p>
 						</td>
 					</tr>
 				</table>
