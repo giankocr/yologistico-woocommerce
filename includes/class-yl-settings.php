@@ -24,16 +24,6 @@ final class YL_Settings {
 	/** Estados de Woo (sin prefijo wc-) que marcan el envío solos. Vacío = solo manual. */
 	const OPTION_AUTO_DISPATCH = 'yologistico_auto_dispatch_statuses';
 
-	/** Panel donde se conecta la tienda y se copian ID / dirección / clave. */
-	const PANEL_STORES_URL = 'https://panel.yologistico.com/#settings-stores';
-	/**
-	 * ZIP público de la última versión (enlace directo; WordPress también
-	 * actualiza solo desde Plugins → Actualizaciones).
-	 */
-	const PLUGIN_DOWNLOAD_URL = 'https://github.com/giankocr/yologistico-woocommerce/releases/latest/download/yologistico-woocommerce.zip';
-	/** Sitio del producto. */
-	const PRODUCT_URL = 'https://yologistico.com';
-
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
@@ -86,15 +76,10 @@ final class YL_Settings {
 		$guide = sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( admin_url( 'admin.php?page=yologistico&yl_tab=help' ) ),
-			esc_html__( 'Guía de conexión', 'yologistico' )
-		);
-		$panel = sprintf(
-			'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
-			esc_url( self::PANEL_STORES_URL ),
-			esc_html__( 'Abrir panel', 'yologistico' )
+			esc_html__( 'Guía', 'yologistico' )
 		);
 
-		return array_merge( array( 'settings' => $settings, 'guide' => $guide, 'panel' => $panel ), $links );
+		return array_merge( array( 'settings' => $settings, 'guide' => $guide ), $links );
 	}
 
 	/**
@@ -421,9 +406,8 @@ final class YL_Settings {
 		$has_secret   = '' !== self::secret();
 		$has_store_id = '' !== (string) get_option( self::OPTION_STORE_ID, '' );
 		$has_url      = '' !== YL_Webhooks::delivery_url();
-		$ready        = $has_secret && $has_store_id && $has_url;
-		$endpoint     = rest_url( 'yologistico/v1/shipment' );
-		$selected     = self::auto_dispatch_statuses();
+		$ready      = $has_secret && $has_store_id && $has_url;
+		$selected   = self::auto_dispatch_statuses();
 		$active_tab   = self::current_tab();
 		$settings_url = admin_url( 'admin.php?page=yologistico' );
 		$done_count   = (int) $has_store_id + (int) $has_url + (int) $has_secret;
@@ -438,29 +422,20 @@ final class YL_Settings {
 		?>
 		<div class="wrap" id="yl-yologistico-settings" data-yl-active-tab="<?php echo esc_attr( $active_tab ); ?>" data-yl-ready="<?php echo $ready ? '1' : '0'; ?>">
 
-			<header class="yl-hero<?php echo $ready ? ' yl-hero--ready' : ''; ?>">
+			<header class="yl-hero">
 				<div class="yl-hero__text">
 					<h1 class="yl-hero__title"><?php echo esc_html( get_admin_page_title() ); ?></h1>
-					<?php if ( ! $ready ) : ?>
-						<p class="yl-hero__lead">
-							<?php esc_html_e( 'Conecta tu tienda para que los pedidos lleguen a YoLogístico.', 'yologistico' ); ?>
-						</p>
-					<?php endif; ?>
+					<p class="yl-hero__lead">
+						<?php
+						echo $ready
+							? esc_html__( 'Tu tienda está lista para enviar pedidos a YoLogístico.', 'yologistico' )
+							: esc_html__( 'Pega aquí los datos de conexión que te entregó YoLogístico.', 'yologistico' );
+						?>
+					</p>
 				</div>
-				<div class="yl-hero__actions">
-					<a class="button button-primary yl-btn-panel" href="<?php echo esc_url( self::PANEL_STORES_URL ); ?>" target="_blank" rel="noopener noreferrer">
-						<?php esc_html_e( 'Abrir panel', 'yologistico' ); ?>
-					</a>
-					<?php if ( ! $ready ) : ?>
-						<a class="button" href="<?php echo esc_url( $settings_url . '&yl_tab=help' ); ?>">
-							<?php esc_html_e( 'Guía', 'yologistico' ); ?>
-						</a>
-					<?php endif; ?>
-				</div>
-				<p class="yl-hero__version">
-					v<?php echo esc_html( YOLOGISTICO_WC_VERSION ); ?>
-					·
-					<a href="<?php echo esc_url( wp_nonce_url( $settings_url . '&yl_check_updates=1', 'yl_check_updates' ) ); ?>">
+				<p class="yl-hero__meta">
+					<span><?php echo esc_html( sprintf( /* translators: %s: versión */ __( 'v%s', 'yologistico' ), YOLOGISTICO_WC_VERSION ) ); ?></span>
+					<a class="button button-small" href="<?php echo esc_url( wp_nonce_url( $settings_url . '&yl_check_updates=1', 'yl_check_updates' ) ); ?>">
 						<?php esc_html_e( 'Buscar actualizaciones', 'yologistico' ); ?>
 					</a>
 				</p>
@@ -508,56 +483,18 @@ final class YL_Settings {
 				</div>
 			<?php endif; ?>
 
-			<section class="yl-status <?php echo $ready ? 'yl-status--ready yl-status--compact' : 'yl-status--setup'; ?>" aria-live="polite">
+			<section class="yl-status <?php echo $ready ? 'yl-status--ready' : 'yl-status--setup'; ?>" aria-live="polite">
 				<div class="yl-status__head">
 					<?php if ( $ready ) : ?>
 						<span class="yl-status__icon" aria-hidden="true">✓</span>
-						<div class="yl-status__copy">
-							<h2 class="yl-status__title"><?php esc_html_e( 'Tienda conectada', 'yologistico' ); ?></h2>
-							<details class="yl-status__more">
-								<summary><?php esc_html_e( 'Ver detalle de conexión', 'yologistico' ); ?></summary>
-								<p class="yl-status__text">
-									<?php esc_html_e( 'Los pedidos enviados aparecen en el panel (Cola online).', 'yologistico' ); ?>
-								</p>
-								<ul class="yl-checklist">
-									<li class="yl-checklist__item">
-										<?php self::status_badge( true ); ?>
-										<span class="yl-checklist__label"><?php esc_html_e( 'Código', 'yologistico' ); ?></span>
-									</li>
-									<li class="yl-checklist__item">
-										<?php self::status_badge( true ); ?>
-										<span class="yl-checklist__label"><?php esc_html_e( 'Dirección', 'yologistico' ); ?></span>
-									</li>
-									<li class="yl-checklist__item">
-										<?php self::status_badge( true ); ?>
-										<span class="yl-checklist__label"><?php esc_html_e( 'Clave', 'yologistico' ); ?></span>
-									</li>
-								</ul>
-								<p class="yl-status__text"><?php echo esc_html( YL_Webhooks::status_summary() ); ?></p>
-							</details>
+						<div>
+							<h2 class="yl-status__title"><?php esc_html_e( 'Conexión lista', 'yologistico' ); ?></h2>
+							<p class="yl-status__text"><?php echo esc_html( YL_Webhooks::status_summary() ); ?></p>
 						</div>
 					<?php else : ?>
 						<span class="yl-status__icon yl-status__icon--setup" aria-hidden="true"><?php echo esc_html( (string) $done_count ); ?>/3</span>
 						<div>
-							<h2 class="yl-status__title"><?php esc_html_e( 'Faltan datos para conectar', 'yologistico' ); ?></h2>
-							<p class="yl-status__text">
-								<?php
-								echo wp_kses(
-									sprintf(
-										/* translators: %s: URL del panel Tiendas en línea */
-										__( 'Abre el <a href="%s" target="_blank" rel="noopener noreferrer">panel → Tiendas en línea</a> y copia aquí los tres datos.', 'yologistico' ),
-										esc_url( self::PANEL_STORES_URL )
-									),
-									array(
-										'a' => array(
-											'href'   => true,
-											'target' => true,
-											'rel'    => true,
-										),
-									)
-								);
-								?>
-							</p>
+							<h2 class="yl-status__title"><?php esc_html_e( 'Completa los 3 datos abajo', 'yologistico' ); ?></h2>
 							<ul class="yl-checklist">
 								<li class="yl-checklist__item">
 									<?php self::status_badge( $has_store_id ); ?>
@@ -591,21 +528,15 @@ final class YL_Settings {
 				<?php settings_fields( 'yologistico' ); ?>
 
 				<section class="yl-panel" data-yl-panel="connection" <?php echo 'connection' === $active_tab ? '' : 'hidden'; ?>>
-					<?php if ( ! $ready ) : ?>
-						<div class="yl-panel__intro">
-							<h2><?php esc_html_e( 'Pegar los datos del panel', 'yologistico' ); ?></h2>
-							<p><?php esc_html_e( 'Copia los tres datos al conectar la tienda. No uses las claves ck_ / cs_ de WooCommerce.', 'yologistico' ); ?></p>
-						</div>
-					<?php else : ?>
-						<div class="yl-panel__intro yl-panel__intro--tight">
-							<h2><?php esc_html_e( 'Datos de conexión', 'yologistico' ); ?></h2>
-						</div>
-					<?php endif; ?>
+					<div class="yl-panel__intro">
+						<h2><?php esc_html_e( 'Datos de conexión', 'yologistico' ); ?></h2>
+						<p><?php esc_html_e( 'Usa exactamente los valores que te envió YoLogístico. No uses las claves ck_ / cs_ de WooCommerce.', 'yologistico' ); ?></p>
+					</div>
 
-					<div class="yl-fields yl-fields--dense">
+					<div class="yl-fields">
 						<div class="yl-field">
 							<label class="yl-field__label" for="yl-store-id">
-								<?php if ( ! $ready ) : ?><span class="yl-field__step">1</span><?php endif; ?>
+								<span class="yl-field__step">1</span>
 								<?php esc_html_e( 'Código de la tienda', 'yologistico' ); ?>
 							</label>
 							<input id="yl-store-id" class="yl-input regular-text code" name="<?php echo esc_attr( self::OPTION_STORE_ID ); ?>" value="<?php echo esc_attr( (string) get_option( self::OPTION_STORE_ID, '' ) ); ?>" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
@@ -613,7 +544,7 @@ final class YL_Settings {
 
 						<div class="yl-field">
 							<label class="yl-field__label" for="yl-webhook-url">
-								<?php if ( ! $ready ) : ?><span class="yl-field__step">2</span><?php endif; ?>
+								<span class="yl-field__step">2</span>
 								<?php esc_html_e( 'Dirección de conexión', 'yologistico' ); ?>
 							</label>
 							<input id="yl-webhook-url" class="yl-input large-text code" name="<?php echo esc_attr( YL_Webhooks::OPTION_URL ); ?>" value="<?php echo esc_attr( YL_Webhooks::delivery_url() ); ?>" placeholder="https://" autocomplete="off" spellcheck="false" />
@@ -621,7 +552,7 @@ final class YL_Settings {
 
 						<div class="yl-field">
 							<label class="yl-field__label" for="yl-secret">
-								<?php if ( ! $ready ) : ?><span class="yl-field__step">3</span><?php endif; ?>
+								<span class="yl-field__step">3</span>
 								<?php esc_html_e( 'Clave de seguridad', 'yologistico' ); ?>
 								<?php if ( $has_secret ) : ?>
 									<span class="yl-text-ok yl-field__pill"><?php esc_html_e( 'Guardada', 'yologistico' ); ?></span>
@@ -638,9 +569,9 @@ final class YL_Settings {
 				</section>
 
 				<section class="yl-panel" data-yl-panel="dispatch" <?php echo 'dispatch' === $active_tab ? '' : 'hidden'; ?>>
-					<div class="yl-panel__intro yl-panel__intro--tight">
+					<div class="yl-panel__intro">
 						<h2><?php esc_html_e( 'Cuándo enviar a YoLogístico', 'yologistico' ); ?></h2>
-						<p><?php esc_html_e( 'Sin marcar nada: solo con el botón del pedido. Al entregar, WooCommerce pasa a Completado solo.', 'yologistico' ); ?></p>
+						<p><?php esc_html_e( 'Sin marcar nada: solo con el botón del pedido. Cuando la entrega termina, el pedido pasa a Completado solo.', 'yologistico' ); ?></p>
 					</div>
 
 					<div class="yl-choice-block">
@@ -667,11 +598,12 @@ final class YL_Settings {
 				</section>
 
 				<section class="yl-panel" data-yl-panel="tracking" <?php echo 'tracking' === $active_tab ? '' : 'hidden'; ?>>
-					<div class="yl-panel__intro yl-panel__intro--tight">
+					<div class="yl-panel__intro">
 						<h2><?php esc_html_e( 'Seguimiento', 'yologistico' ); ?></h2>
+						<p><?php esc_html_e( 'Qué ve el cliente sobre su envío.', 'yologistico' ); ?></p>
 					</div>
 
-					<div class="yl-fields yl-fields--dense">
+					<div class="yl-fields">
 						<div class="yl-field">
 							<label class="yl-switch">
 								<input type="hidden" name="<?php echo esc_attr( self::OPTION_EMAILS ); ?>" value="no" />
@@ -694,12 +626,12 @@ final class YL_Settings {
 				</section>
 
 				<section class="yl-panel" data-yl-panel="map" <?php echo 'map' === $active_tab ? '' : 'hidden'; ?>>
-					<div class="yl-panel__intro yl-panel__intro--tight">
+					<div class="yl-panel__intro">
 						<h2><?php esc_html_e( 'Mapa al pagar', 'yologistico' ); ?></h2>
-						<p><?php esc_html_e( 'El cliente marca el punto exacto de entrega.', 'yologistico' ); ?></p>
+						<p><?php esc_html_e( 'El cliente marca el punto exacto de entrega al finalizar la compra.', 'yologistico' ); ?></p>
 					</div>
 
-					<div class="yl-fields yl-fields--dense">
+					<div class="yl-fields">
 						<div class="yl-field">
 							<label class="yl-switch">
 								<input type="hidden" name="<?php echo esc_attr( self::OPTION_MAP_ENABLED ); ?>" value="no" />
@@ -743,67 +675,44 @@ final class YL_Settings {
 				</section>
 
 				<section class="yl-panel" data-yl-panel="help" <?php echo 'help' === $active_tab ? '' : 'hidden'; ?>>
-					<div class="yl-panel__intro yl-panel__intro--tight">
-						<h2><?php esc_html_e( 'Guía rápida', 'yologistico' ); ?></h2>
-						<p><?php esc_html_e( 'Primera vez: sigue los pasos. Si ya está activo, empieza en el 3.', 'yologistico' ); ?></p>
+					<div class="yl-panel__intro">
+						<h2><?php esc_html_e( 'Cómo conectar', 'yologistico' ); ?></h2>
+						<p><?php esc_html_e( 'Si el plugin ya está activo, empieza en el paso 2.', 'yologistico' ); ?></p>
 					</div>
 
 					<ol class="yl-guide">
 						<li class="yl-guide__step">
 							<span class="yl-guide__num">1</span>
-							<div><strong><?php esc_html_e( 'Descarga el plugin', 'yologistico' ); ?></strong></div>
+							<div>
+								<strong><?php esc_html_e( 'Activa el plugin', 'yologistico' ); ?></strong>
+								<p><?php esc_html_e( 'En WordPress: Plugins → Plugins instalados.', 'yologistico' ); ?></p>
+							</div>
 						</li>
 						<li class="yl-guide__step">
 							<span class="yl-guide__num">2</span>
-							<div><strong><?php esc_html_e( 'Instálalo en WordPress', 'yologistico' ); ?></strong></div>
+							<div>
+								<strong><?php esc_html_e( 'Pega los datos de conexión', 'yologistico' ); ?></strong>
+								<p><?php esc_html_e( 'En la pestaña Conectar, ingresa el código, la dirección y la clave que te dio YoLogístico.', 'yologistico' ); ?></p>
+							</div>
 						</li>
 						<li class="yl-guide__step">
 							<span class="yl-guide__num">3</span>
-							<div><strong><?php esc_html_e( 'Copia los datos del panel', 'yologistico' ); ?></strong></div>
-						</li>
-						<li class="yl-guide__step">
-							<span class="yl-guide__num">4</span>
-							<div><strong><?php esc_html_e( 'Pégalos aquí y guarda', 'yologistico' ); ?></strong></div>
-						</li>
-						<li class="yl-guide__step">
-							<span class="yl-guide__num">5</span>
-							<div><strong><?php esc_html_e( 'Activa recibir pedidos en el panel', 'yologistico' ); ?></strong></div>
+							<div>
+								<strong><?php esc_html_e( 'Guarda los cambios', 'yologistico' ); ?></strong>
+								<p><?php esc_html_e( 'Al guardar, la conexión automática se configura sola.', 'yologistico' ); ?></p>
+							</div>
 						</li>
 					</ol>
 
 					<p class="yl-guide-links">
-						<a href="<?php echo esc_url( class_exists( 'YL_Updater' ) ? YL_Updater::download_url() : self::PLUGIN_DOWNLOAD_URL ); ?>"><?php esc_html_e( 'Descargar ZIP', 'yologistico' ); ?></a>
-						<span aria-hidden="true">·</span>
-						<a href="<?php echo esc_url( self::PANEL_STORES_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Panel · Tiendas', 'yologistico' ); ?></a>
-						<span aria-hidden="true">·</span>
 						<a href="<?php echo esc_url( $settings_url . '&yl_tab=connection' ); ?>"><?php esc_html_e( 'Ir a Conectar', 'yologistico' ); ?></a>
 					</p>
-
-					<details class="yl-advanced">
-						<summary><?php esc_html_e( 'Datos técnicos (solo si te los piden)', 'yologistico' ); ?></summary>
-						<div class="yl-advanced__body">
-							<p>
-								<?php esc_html_e( 'Código corto del mapa:', 'yologistico' ); ?>
-								<code>[yologistico_delivery_map]</code>
-							</p>
-							<p>
-								<?php esc_html_e( 'Dirección interna de avance:', 'yologistico' ); ?>
-								<code><?php echo esc_html( $endpoint ); ?></code>
-							</p>
-						</div>
-					</details>
 				</section>
 
 				<p class="yl-submit">
 					<?php submit_button( __( 'Guardar cambios', 'yologistico' ), 'primary', 'submit', false ); ?>
 				</p>
 			</form>
-
-			<p class="yl-footer">
-				<a href="<?php echo esc_url( self::PANEL_STORES_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Panel', 'yologistico' ); ?></a>
-				<span aria-hidden="true">·</span>
-				<a href="<?php echo esc_url( $settings_url . '&yl_tab=help' ); ?>"><?php esc_html_e( 'Guía', 'yologistico' ); ?></a>
-			</p>
 		</div>
 		<?php
 	}

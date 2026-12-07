@@ -50,6 +50,12 @@ python3 bin/i18n.py         # regenera la plantilla .pot y compila los .mo
 python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 ```
 
+## 1.7.7
+
+- Sin enlaces al panel ni a descargas (el comercio solo configura en WooCommerce).
+- Espaciado más cómodo: ni vacío ni pegado.
+- Al hacer merge a `main`, CI etiqueta `vX.Y.Z` y publica la release con los ZIP (si esa versión aún no existe).
+
 ## 1.7.6
 
 - Pantalla de ajustes más compacta: oculta textos y checklist cuando la tienda ya está conectada; opciones avanzadas en bloques plegables.
@@ -85,7 +91,7 @@ python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 ## 1.6.0
 
 - Actualizaciones desde **GitHub Releases**: si el plugin ya está instalado, WordPress muestra la nueva versión y puede instalarla sola.
-- Para publicar: merge a `main` → `git tag vX.Y.Z && git push origin vX.Y.Z` (el workflow adjunta los ZIP). O a mano: `python3 bin/build-zip.py` y `gh release create`.
+- Para publicar: subir la versión en el PR y hacer merge a `main`. El workflow crea la etiqueta `vX.Y.Z` y adjunta los ZIP solo si esa release aún no existe.
 
 ## 1.5.3
 
