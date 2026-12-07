@@ -1,5 +1,5 @@
 /**
- * Pantalla WooCommerce → YoLogístico: jerarquía clara y estado de conexión.
+ * Pantalla WooCommerce → YoLogístico: pestañas, estado y guía.
  */
 .yl-settings {
   max-width: 920px;
@@ -11,7 +11,7 @@
   gap: 16px 24px;
   align-items: flex-start;
   justify-content: space-between;
-  margin: 0 0 20px;
+  margin: 0 0 16px;
   padding: 18px 20px;
   background: #fff;
   border: 1px solid #c3c4c7;
@@ -27,11 +27,17 @@
 }
 
 .yl-settings__hero-lead {
-  margin: 0;
+  margin: 0 0 10px;
   max-width: 36rem;
   color: #50575e;
   font-size: 13px;
   line-height: 1.55;
+}
+
+.yl-settings__hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .yl-settings__status {
@@ -98,22 +104,31 @@
   background: #d63638;
 }
 
-.yl-settings__card {
-  margin: 0 0 20px;
+.yl-settings__tabs {
+  margin: 0 0 0;
+}
+
+.yl-settings__panel {
+  margin: 0 0 16px;
   padding: 16px 18px 8px;
   background: #fff;
   border: 1px solid #c3c4c7;
-  border-radius: 8px;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 }
 
-.yl-settings__card h2 {
+.yl-settings__panel[hidden] {
+  display: none !important;
+}
+
+.yl-settings__panel h2 {
   margin: 0 0 6px;
   padding: 0;
   font-size: 1.05rem;
 }
 
-.yl-settings__card > p {
+.yl-settings__panel > p {
   margin: 0 0 12px;
   max-width: 40rem;
   color: #50575e;
@@ -121,11 +136,11 @@
   line-height: 1.55;
 }
 
-.yl-settings__card .form-table {
+.yl-settings__panel .form-table {
   margin-top: 0;
 }
 
-.yl-settings__card .form-table th {
+.yl-settings__panel .form-table th {
   width: 220px;
   padding-left: 0;
 }
@@ -138,6 +153,51 @@
   color: #1d2327;
   font-size: 13px;
   line-height: 1.5;
+}
+
+.yl-settings__steps {
+  margin: 0 0 16px;
+  padding-left: 1.25rem;
+  max-width: 40rem;
+  color: #1d2327;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.yl-settings__steps li {
+  margin: 0 0 8px;
+}
+
+.yl-settings__link-list {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.yl-settings__link-list li {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.yl-settings__link-list a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.yl-settings__link-list a:hover {
+  text-decoration: underline;
+}
+
+.yl-settings__link-list .description {
+  display: block;
+  margin-top: 2px;
+  color: #50575e;
+  font-weight: 400;
+}
+
+.yl-settings__actions {
+  margin: 0 0 16px;
 }
 
 .yl-settings__footer {

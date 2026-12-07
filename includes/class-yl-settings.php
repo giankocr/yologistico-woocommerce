@@ -22,15 +22,49 @@ final class YL_Settings {
 	/** Estados de Woo (sin prefijo wc-) que marcan el envío solos. Vacío = solo manual. */
 	const OPTION_AUTO_DISPATCH = 'yologistico_auto_dispatch_statuses';
 
+	/** Panel donde se conecta la tienda y se copian ID / webhook / secreto. */
+	const PANEL_STORES_URL = 'https://panel.yologistico.com/#settings-stores';
+	/** Releases del plugin (ZIP listo para instalar en WordPress). */
+	const PLUGIN_RELEASES_URL = 'https://github.com/giankocr/yologistico-woocommerce/releases';
+	/** Sitio del producto. */
+	const PRODUCT_URL = 'https://yologistico.com';
+
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( YOLOGISTICO_WC_FILE ), array( __CLASS__, 'plugin_links' ) );
 		// Tras guardar ajustes, asegurar webhooks (también cubre el primer alta).
 		add_action( 'admin_init', array( __CLASS__, 'maybe_sync_webhooks_after_save' ), 99 );
 	}
 
-	/** Estilos solo en la pantalla de ajustes de YoLogístico. */
+	/**
+	 * Enlaces bajo el nombre del plugin en Plugins → Plugins instalados.
+	 *
+	 * @param array<string,string> $links
+	 * @return array<string,string>
+	 */
+	public static function plugin_links( array $links ): array {
+		$settings = sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( admin_url( 'admin.php?page=yologistico' ) ),
+			esc_html__( 'Ajustes', 'yologistico' )
+		);
+		$guide = sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( admin_url( 'admin.php?page=yologistico&yl_tab=help' ) ),
+			esc_html__( 'Cómo conectar', 'yologistico' )
+		);
+		$panel = sprintf(
+			'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+			esc_url( self::PANEL_STORES_URL ),
+			esc_html__( 'Abrir panel', 'yologistico' )
+		);
+
+		return array_merge( array( 'settings' => $settings, 'guide' => $guide, 'panel' => $panel ), $links );
+	}
+
+	/** Estilos y pestañas solo en la pantalla de ajustes de YoLogístico. */
 	public static function assets( string $hook ): void {
 		if ( 'woocommerce_page_yologistico' !== $hook ) {
 			return;
@@ -41,6 +75,23 @@ final class YL_Settings {
 			array(),
 			YOLOGISTICO_WC_VERSION
 		);
+		wp_enqueue_script(
+			'yologistico-admin-settings',
+			plugins_url( 'assets/js/admin-settings.js', YOLOGISTICO_WC_FILE ),
+			array(),
+			YOLOGISTICO_WC_VERSION,
+			true
+		);
+	}
+
+	/** @return list<string> */
+	public static function tabs(): array {
+		return array( 'connection', 'dispatch', 'tracking', 'map', 'help' );
+	}
+
+	public static function current_tab(): string {
+		$tab = isset( $_GET['yl_tab'] ) ? sanitize_key( (string) wp_unslash( $_GET['yl_tab'] ) ) : 'connection'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return in_array( $tab, self::tabs(), true ) ? $tab : 'connection';
 	}
 
 	/** Si acabamos de guardar la página de YoLogístico, sincroniza webhooks. */
@@ -313,14 +364,35 @@ final class YL_Settings {
 		$ready        = $has_secret && $has_store_id && $has_url;
 		$endpoint     = rest_url( 'yologistico/v1/shipment' );
 		$selected     = self::auto_dispatch_statuses();
+		$active_tab   = self::current_tab();
+		$settings_url = admin_url( 'admin.php?page=yologistico' );
+
+		$tab_labels = array(
+			'connection' => __( 'Conexión', 'yologistico' ),
+			'dispatch'   => __( 'Envío', 'yologistico' ),
+			'tracking'   => __( 'Seguimiento', 'yologistico' ),
+			'map'        => __( 'Mapa', 'yologistico' ),
+			'help'       => __( 'Cómo conectar', 'yologistico' ),
+		);
 		?>
-		<div class="wrap yl-settings">
+		<div class="wrap yl-settings" data-yl-active-tab="<?php echo esc_attr( $active_tab ); ?>">
 			<div class="yl-settings__hero">
 				<div>
 					<h1><?php esc_html_e( 'YoLogístico', 'yologistico' ); ?></h1>
 					<p class="yl-settings__hero-lead">
-						<?php esc_html_e( 'Conecta esta tienda para crear trabajos en YoLogístico y mostrar el avance en cada pedido. Los datos salen del panel → Ajustes → Tiendas en línea.', 'yologistico' ); ?>
+						<?php esc_html_e( 'Conecta esta tienda para crear trabajos en YoLogístico y mostrar el avance en cada pedido.', 'yologistico' ); ?>
 					</p>
+					<div class="yl-settings__hero-actions">
+						<a class="button button-primary" href="<?php echo esc_url( self::PANEL_STORES_URL ); ?>" target="_blank" rel="noopener noreferrer">
+							<?php esc_html_e( 'Abrir Tiendas en línea (panel)', 'yologistico' ); ?>
+						</a>
+						<a class="button" href="<?php echo esc_url( self::PLUGIN_RELEASES_URL ); ?>" target="_blank" rel="noopener noreferrer">
+							<?php esc_html_e( 'Descargar / actualizar plugin', 'yologistico' ); ?>
+						</a>
+						<a class="button" href="<?php echo esc_url( $settings_url . '&yl_tab=help' ); ?>">
+							<?php esc_html_e( 'Ver guía paso a paso', 'yologistico' ); ?>
+						</a>
+					</div>
 				</div>
 				<div class="yl-settings__status <?php echo $ready ? 'is-ready' : 'is-setup'; ?>">
 					<p class="yl-settings__status-title">
@@ -349,19 +421,46 @@ final class YL_Settings {
 
 			<?php if ( ! $ready ) : ?>
 				<div class="notice notice-warning"><p>
-					<?php esc_html_e( 'Pega el ID, la URL del webhook y el secreto que muestra el panel al conectar la tienda. Al guardar, este plugin crea solo los 3 webhooks de WooCommerce.', 'yologistico' ); ?>
+					<?php
+					echo wp_kses(
+						sprintf(
+							/* translators: %s: URL del panel Tiendas en línea */
+							__( 'Abre el <a href="%s" target="_blank" rel="noopener noreferrer">panel → Tiendas en línea</a>, conecta la tienda y pega aquí el ID, la URL del webhook y el secreto. Al guardar, este plugin crea los 3 webhooks solo.', 'yologistico' ),
+							esc_url( self::PANEL_STORES_URL )
+						),
+						array(
+							'a' => array(
+								'href'   => true,
+								'target' => true,
+								'rel'    => true,
+							),
+						)
+					);
+					?>
 				</p></div>
 			<?php else : ?>
 				<p class="yl-settings__hint">
-					<?php esc_html_e( 'Los pedidos enviados llegan al panel de YoLogístico en «Cola online», donde el despacho arma la ruta (fecha + transportista). Aquí solo marcas cuándo crear el envío.', 'yologistico' ); ?>
+					<?php esc_html_e( 'Los pedidos enviados llegan al panel en «Cola online», donde el despacho arma la ruta (fecha + transportista). Aquí solo marcas cuándo crear el envío.', 'yologistico' ); ?>
 				</p>
 			<?php endif; ?>
+
+			<nav class="nav-tab-wrapper yl-settings__tabs" role="tablist" aria-label="<?php esc_attr_e( 'Secciones de YoLogístico', 'yologistico' ); ?>">
+				<?php foreach ( $tab_labels as $tab_id => $label ) : ?>
+					<a
+						href="<?php echo esc_url( $settings_url . '&yl_tab=' . rawurlencode( $tab_id ) ); ?>"
+						class="nav-tab<?php echo $active_tab === $tab_id ? ' nav-tab-active' : ''; ?>"
+						data-yl-tab="<?php echo esc_attr( $tab_id ); ?>"
+						role="tab"
+						aria-selected="<?php echo $active_tab === $tab_id ? 'true' : 'false'; ?>"
+					><?php echo esc_html( $label ); ?></a>
+				<?php endforeach; ?>
+			</nav>
 
 			<form method="post" action="options.php">
 				<?php settings_fields( 'yologistico' ); ?>
 
-				<section class="yl-settings__card">
-					<h2><?php esc_html_e( '1. Conexión con YoLogístico', 'yologistico' ); ?></h2>
+				<section class="yl-settings__panel" data-yl-panel="connection" <?php echo 'connection' === $active_tab ? '' : 'hidden'; ?>>
+					<h2><?php esc_html_e( 'Conexión con YoLogístico', 'yologistico' ); ?></h2>
 					<p><?php esc_html_e( 'Copia estos tres valores desde el panel al conectar la tienda. No uses las claves ck_/cs_ de WooCommerce.', 'yologistico' ); ?></p>
 					<table class="form-table" role="presentation">
 						<tr>
@@ -399,8 +498,8 @@ final class YL_Settings {
 					</table>
 				</section>
 
-				<section class="yl-settings__card">
-					<h2><?php esc_html_e( '2. Cuándo crear el envío', 'yologistico' ); ?></h2>
+				<section class="yl-settings__panel" data-yl-panel="dispatch" <?php echo 'dispatch' === $active_tab ? '' : 'hidden'; ?>>
+					<h2><?php esc_html_e( 'Cuándo crear el envío', 'yologistico' ); ?></h2>
 					<p><?php esc_html_e( 'Por defecto pulsas «Enviar a YoLogístico» en cada pedido. Si marcas estados, al pasar el pedido a uno de ellos se marca solo (hace falta el webhook Pedido actualizado).', 'yologistico' ); ?></p>
 					<table class="form-table" role="presentation">
 						<tr>
@@ -428,8 +527,8 @@ final class YL_Settings {
 					</table>
 				</section>
 
-				<section class="yl-settings__card">
-					<h2><?php esc_html_e( '3. Seguimiento y correo', 'yologistico' ); ?></h2>
+				<section class="yl-settings__panel" data-yl-panel="tracking" <?php echo 'tracking' === $active_tab ? '' : 'hidden'; ?>>
+					<h2><?php esc_html_e( 'Seguimiento y correo', 'yologistico' ); ?></h2>
 					<p><?php esc_html_e( 'Qué ve el comprador en correos y qué dominios de enlace de seguimiento se aceptan.', 'yologistico' ); ?></p>
 					<table class="form-table" role="presentation">
 						<tr>
@@ -449,8 +548,8 @@ final class YL_Settings {
 					</table>
 				</section>
 
-				<section class="yl-settings__card">
-					<h2><?php esc_html_e( '4. Mapa de ubicación exacta', 'yologistico' ); ?></h2>
+				<section class="yl-settings__panel" data-yl-panel="map" <?php echo 'map' === $active_tab ? '' : 'hidden'; ?>>
+					<h2><?php esc_html_e( 'Mapa de ubicación exacta', 'yologistico' ); ?></h2>
 					<p><?php esc_html_e( 'En el checkout el comprador marca el punto (OpenStreetMap). Se envía a YoLogístico como latitud y longitud. Checkout clásico, shortcode [yologistico_delivery_map] y bloques.', 'yologistico' ); ?></p>
 					<table class="form-table" role="presentation">
 						<tr>
@@ -488,14 +587,58 @@ final class YL_Settings {
 					</table>
 				</section>
 
-				<?php submit_button( __( 'Guardar cambios', 'yologistico' ) ); ?>
+				<section class="yl-settings__panel" data-yl-panel="help" <?php echo 'help' === $active_tab ? '' : 'hidden'; ?>>
+					<h2><?php esc_html_e( 'Cómo instalar y conectar', 'yologistico' ); ?></h2>
+					<p><?php esc_html_e( 'Sigue estos pasos la primera vez. Si el plugin ya está activo, empieza en el paso 3.', 'yologistico' ); ?></p>
+					<ol class="yl-settings__steps">
+						<li><?php esc_html_e( 'Descarga el ZIP desde Releases (enlace abajo).', 'yologistico' ); ?></li>
+						<li><?php esc_html_e( 'En WordPress: Plugins → Añadir nuevo → Subir plugin → Activa «YoLogístico para WooCommerce».', 'yologistico' ); ?></li>
+						<li><?php esc_html_e( 'En el panel de YoLogístico: Ajustes → Tiendas en línea → Conectar tienda (WooCommerce). Copia ID, URL del webhook y secreto.', 'yologistico' ); ?></li>
+						<li><?php esc_html_e( 'Vuelve a la pestaña Conexión de esta pantalla, pégalos y guarda. Los webhooks se crean solos.', 'yologistico' ); ?></li>
+						<li><?php esc_html_e( 'En el panel, marca «La tienda tiene el plugin de YoLogístico» y enciende recibir pedidos.', 'yologistico' ); ?></li>
+					</ol>
+					<ul class="yl-settings__link-list">
+						<li>
+							<a href="<?php echo esc_url( self::PLUGIN_RELEASES_URL ); ?>" target="_blank" rel="noopener noreferrer">
+								<?php esc_html_e( 'Descargar el plugin (ZIP de instalación)', 'yologistico' ); ?>
+							</a>
+							<span class="description"><?php esc_html_e( 'GitHub → Releases → yologistico-woocommerce-….zip', 'yologistico' ); ?></span>
+						</li>
+						<li>
+							<a href="<?php echo esc_url( self::PANEL_STORES_URL ); ?>" target="_blank" rel="noopener noreferrer">
+								<?php esc_html_e( 'Abrir panel → Tiendas en línea', 'yologistico' ); ?>
+							</a>
+							<span class="description"><?php esc_html_e( 'Ahí obtienes el ID, la URL del webhook y el secreto ylwh_…', 'yologistico' ); ?></span>
+						</li>
+						<li>
+							<a href="<?php echo esc_url( $settings_url . '&yl_tab=connection' ); ?>">
+								<?php esc_html_e( 'Ir a la pestaña Conexión', 'yologistico' ); ?>
+							</a>
+							<span class="description"><?php esc_html_e( 'Para pegar los tres valores en esta misma página.', 'yologistico' ); ?></span>
+						</li>
+						<li>
+							<a href="<?php echo esc_url( self::PRODUCT_URL ); ?>" target="_blank" rel="noopener noreferrer">
+								<?php esc_html_e( 'Sitio de YoLogístico', 'yologistico' ); ?>
+							</a>
+						</li>
+					</ul>
+					<p class="description"><?php esc_html_e( 'Shortcode opcional del mapa:', 'yologistico' ); ?> <code>[yologistico_delivery_map]</code></p>
+					<p class="description"><?php esc_html_e( 'Endpoint de avance (no hace falta copiarlo):', 'yologistico' ); ?> <code><?php echo esc_html( $endpoint ); ?></code></p>
+				</section>
+
+				<div class="yl-settings__actions" data-yl-save>
+					<?php submit_button( __( 'Guardar cambios', 'yologistico' ), 'primary', 'submit', false ); ?>
+				</div>
 			</form>
 
 			<div class="yl-settings__footer">
-				<p><strong><?php esc_html_e( 'Para YoLogístico', 'yologistico' ); ?></strong></p>
-				<p><?php esc_html_e( 'Dirección que usa YoLogístico para enviar el avance (no hace falta copiarla):', 'yologistico' ); ?> <code><?php echo esc_html( $endpoint ); ?></code></p>
-				<p><?php esc_html_e( 'En el panel, marca en la tienda «La tienda tiene el plugin de YoLogístico».', 'yologistico' ); ?></p>
-				<p><?php esc_html_e( 'Shortcode opcional:', 'yologistico' ); ?> <code>[yologistico_delivery_map]</code></p>
+				<p>
+					<a href="<?php echo esc_url( self::PANEL_STORES_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Panel · Tiendas en línea', 'yologistico' ); ?></a>
+					·
+					<a href="<?php echo esc_url( self::PLUGIN_RELEASES_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Descargar plugin', 'yologistico' ); ?></a>
+					·
+					<a href="<?php echo esc_url( $settings_url . '&yl_tab=help' ); ?>"><?php esc_html_e( 'Guía', 'yologistico' ); ?></a>
+				</p>
 			</div>
 		</div>
 		<?php
