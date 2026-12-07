@@ -9,8 +9,8 @@ Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y 
 | Pieza | Detalle |
 |---|---|
 | Webhooks | Al guardar ID + URL + secreto del panel, crea/actualiza `order.created`, `order.updated` y `order.deleted`. No hay que crearlos a mano. Al desactivar se pausan; al desinstalar se borran con el resto de opciones y transients. |
-| Caja en el pedido | Botón «Enviar a YoLogístico» (o estados automáticos en Ajustes). Tarjetas de Recogida/Entrega con avance. Punto de entrega editable mientras no esté en ruta; si ya salió, aviso de contactar al centro de control. |
-| Quién decide el envío | El gestor de la tienda. Por defecto no se crea trabajo al nacer el pedido; hace falta el botón o configurar estados (p. ej. `processing`, `on-hold`). |
+| Caja en el pedido | Tarjetas de Recogida/Entrega con avance. Botón «Enviar a YoLogístico» opcional (reintento si el webhook falló). Punto de entrega editable mientras no esté en ruta; si ya salió, aviso de contactar al centro de control. |
+| Llegada a YoLogístico | Automática por webhook (`order.created` / `order.updated`): el pedido cae en la **cola online** sin fecha ni unidad. «Recuperar pedidos» en el panel es solo respaldo. |
 | Comprador | Etapa y botón «Seguir mi envío» en Mi cuenta → Pedidos y en los correos del pedido. |
 | Mapa de entrega | Leaflet + Nominatim (proxy AJAX). Checkout clásico, shortcode `[yologistico_delivery_map]` y checkout por bloques (Store API `extensions.yologistico`). El cliente puede guardar varias ubicaciones; se recuerda la última y se puede cambiar por pedido. |
 | Endpoint | `POST /wp-json/yologistico/v1/shipment`, firmado. |

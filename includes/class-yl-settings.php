@@ -583,12 +583,12 @@ final class YL_Settings {
 
 				<section class="yl-panel" data-yl-panel="dispatch" <?php echo 'dispatch' === $active_tab ? '' : 'hidden'; ?>>
 					<div class="yl-panel__intro">
-						<h2><?php esc_html_e( 'Cuándo enviar a YoLogístico', 'yologistico' ); ?></h2>
-						<p><?php esc_html_e( 'Sin marcar nada: solo con el botón del pedido. Cuando la entrega termina, el pedido pasa a Completado solo.', 'yologistico' ); ?></p>
+						<h2><?php esc_html_e( 'Cuándo marcar el envío', 'yologistico' ); ?></h2>
+						<p><?php esc_html_e( 'Los pedidos llegan solos a la cola de YoLogístico por webhook. Aquí solo eliges estados en los que además se marca el pedido (útil si quieres un reintento automático). Cuando la entrega termina, el pedido pasa a Completado solo.', 'yologistico' ); ?></p>
 					</div>
 
 					<div class="yl-choice-block">
-						<p class="yl-choice-block__title"><?php esc_html_e( 'Enviar solo al pasar a:', 'yologistico' ); ?></p>
+						<p class="yl-choice-block__title"><?php esc_html_e( 'Marcar también al pasar a:', 'yologistico' ); ?></p>
 						<input type="hidden" name="<?php echo esc_attr( self::OPTION_AUTO_DISPATCH ); ?>_submitted" value="1" />
 						<ul class="yl-choices">
 							<?php foreach ( self::wc_status_choices() as $slug => $label ) : ?>

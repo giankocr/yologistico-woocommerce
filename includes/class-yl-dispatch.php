@@ -1,11 +1,10 @@
 <?php
 /**
- * Envío a YoLogístico gestionado por el comercio.
+ * Marca opcional de reintento hacia YoLogístico.
  *
- * Por defecto NO se crea trabajo al nacer el pedido. El gestor pulsa
- * «Enviar a YoLogístico» (meta `_yologistico_dispatch=yes`) o configura
- * estados de WooCommerce que lo marquen solos. El webhook nativo lleva
- * esa marca a YoLogístico.
+ * El trabajo se crea solo con el webhook del pedido (cola online). Esta marca
+ * (`_yologistico_dispatch=yes`) fuerza un `order.updated` útil si el webhook
+ * falló, o si el gestor configura estados que la activen solos.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -94,12 +93,12 @@ final class YL_Dispatch {
 		if ( self::mark( $order ) ) {
 			YL_Admin_Notices::add(
 				'success',
-				__( 'Pedido marcado para YoLogístico. El trabajo se creará en unos segundos.', 'yologistico' )
+				__( 'Pedido actualizado hacia YoLogístico. Si no estaba en la cola, debería aparecer en breve.', 'yologistico' )
 			);
 		} else {
 			YL_Admin_Notices::add(
 				'warning',
-				__( 'Este pedido ya estaba marcado para envío a YoLogístico.', 'yologistico' )
+				__( 'Este pedido ya estaba marcado hacia YoLogístico.', 'yologistico' )
 			);
 		}
 

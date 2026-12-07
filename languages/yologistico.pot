@@ -21,7 +21,7 @@ msgid "Este pedido ya tiene trabajo en YoLogístico."
 msgstr ""
 
 #: includes/class-yl-admin-order.php:70
-msgid "Marcado para envío. El trabajo se creará en YoLogístico en breve."
+msgid "Marcado. Si el webhook falló, YoLogístico lo reintentará con esta actualización."
 msgstr ""
 
 #: includes/class-yl-admin-order.php:72
@@ -29,11 +29,11 @@ msgid "Marcado el %s"
 msgstr ""
 
 #: includes/class-yl-admin-order.php:75
-msgid "El pedido no se envía solo. Pulsa el botón cuando quieras crear el trabajo en YoLogístico."
+msgid "El pedido llega solo a la cola de YoLogístico por webhook. Usa el botón solo si no apareció allí."
 msgstr ""
 
 #: includes/class-yl-admin-order.php:76
-msgid "Enviar a YoLogístico"
+msgid "Reenviar a YoLogístico"
 msgstr ""
 
 #: includes/class-yl-admin-order.php:79
@@ -232,24 +232,24 @@ msgstr ""
 msgid "Sigue tu envío:"
 msgstr ""
 
-#: includes/class-yl-dispatch.php:79
+#: includes/class-yl-dispatch.php:78
 msgid "No tienes permiso para enviar este pedido."
 msgstr ""
 
-#: includes/class-yl-dispatch.php:86
+#: includes/class-yl-dispatch.php:85
 msgid "La solicitud no es válida."
 msgstr ""
 
-#: includes/class-yl-dispatch.php:91
+#: includes/class-yl-dispatch.php:90
 msgid "No encontramos ese pedido."
 msgstr ""
 
-#: includes/class-yl-dispatch.php:97
-msgid "Pedido marcado para YoLogístico. El trabajo se creará en unos segundos."
+#: includes/class-yl-dispatch.php:96
+msgid "Pedido actualizado hacia YoLogístico. Si no estaba en la cola, debería aparecer en breve."
 msgstr ""
 
-#: includes/class-yl-dispatch.php:102
-msgid "Este pedido ya estaba marcado para envío a YoLogístico."
+#: includes/class-yl-dispatch.php:101
+msgid "Este pedido ya estaba marcado hacia YoLogístico."
 msgstr ""
 
 #: includes/class-yl-locations.php:84
@@ -433,15 +433,15 @@ msgid "Déjala vacía para conservarla"
 msgstr ""
 
 #: includes/class-yl-settings.php:586
-msgid "Cuándo enviar a YoLogístico"
+msgid "Cuándo marcar el envío"
 msgstr ""
 
 #: includes/class-yl-settings.php:587
-msgid "Sin marcar nada: solo con el botón del pedido. Cuando la entrega termina, el pedido pasa a Completado solo."
+msgid "Los pedidos llegan solos a la cola de YoLogístico por webhook. Aquí solo eliges estados en los que además se marca el pedido (útil si quieres un reintento automático). Cuando la entrega termina, el pedido pasa a Completado solo."
 msgstr ""
 
 #: includes/class-yl-settings.php:591
-msgid "Enviar solo al pasar a:"
+msgid "Marcar también al pasar a:"
 msgstr ""
 
 #: includes/class-yl-settings.php:616
