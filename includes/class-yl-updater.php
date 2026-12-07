@@ -117,21 +117,24 @@ final class YL_Updater {
 			return $transient;
 		}
 
+		if ( ! isset( $transient->response ) || ! is_array( $transient->response ) ) {
+			$transient->response = array();
+		}
+		if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) {
+			$transient->no_update = array();
+		}
+
 		$update = self::available();
 		$plugin = plugin_basename( YOLOGISTICO_WC_FILE );
 
 		if ( null === $update ) {
-			if ( isset( $transient->response[ $plugin ] ) ) {
-				unset( $transient->response[ $plugin ] );
-			}
-			if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) {
-				$transient->no_update = array();
-			}
+			unset( $transient->response[ $plugin ] );
 			$transient->no_update[ $plugin ] = self::plugin_offer( YOLOGISTICO_WC_VERSION, '', '' );
 
 			return $transient;
 		}
 
+		unset( $transient->no_update[ $plugin ] );
 		$transient->response[ $plugin ] = self::plugin_offer(
 			$update['version'],
 			$update['zip_url'],
@@ -146,11 +149,11 @@ final class YL_Updater {
 	 *
 	 * @param  false|object|array $result
 	 * @param  string             $action
-	 * @param  object             $args
+	 * @param  object|array|null  $args
 	 * @return false|object|array
 	 */
 	public static function plugins_api( $result, $action, $args ) {
-		if ( 'plugin_information' !== $action || empty( $args->slug ) ) {
+		if ( 'plugin_information' !== $action || ! is_object( $args ) || empty( $args->slug ) ) {
 			return $result;
 		}
 
@@ -194,13 +197,13 @@ final class YL_Updater {
 	/**
 	 * Auto-actualización del cron de WordPress para este plugin (una vez publicada la release).
 	 *
-	 * @param  bool|null $update
-	 * @param  object    $item
+	 * @param  bool|null   $update
+	 * @param  object|null $item
 	 * @return bool|null
 	 */
 	public static function allow_auto_update( $update, $item ) {
 		$plugin = plugin_basename( YOLOGISTICO_WC_FILE );
-		if ( isset( $item->plugin ) && $plugin === $item->plugin ) {
+		if ( is_object( $item ) && isset( $item->plugin ) && $plugin === $item->plugin ) {
 			return true;
 		}
 
@@ -266,16 +269,26 @@ final class YL_Updater {
 			return null;
 		}
 
+		/*
+		 * Un aviso PHP residual (SSL, DNS, fopen…) de wp_remote_get queda en
+		 * error_get_last(). Con WP_DEBUG + display_errors, admin-header.php
+		 * añade body.php-error y el core aplica:
+		 *   .php-error #adminmenuback, .php-error #adminmenuwrap { margin-top: 2em; }
+		 * → hueco en blanco bajo la barra superior. Limpiamos solo si el aviso
+		 * nació durante esta petición HTTP.
+		 */
+		$before   = function_exists( 'error_get_last' ) ? error_get_last() : null;
 		$response = wp_remote_get(
 			self::RELEASES_API,
 			array(
-				'timeout' => 12,
+				'timeout' => 8,
 				'headers' => array(
 					'Accept'     => 'application/vnd.github+json',
 					'User-Agent' => 'YoLogistico-WooCommerce/' . YOLOGISTICO_WC_VERSION,
 				),
 			)
 		);
+		self::discard_new_php_error( $before );
 
 		if ( is_wp_error( $response ) ) {
 			return null;
@@ -289,6 +302,25 @@ final class YL_Updater {
 		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
 
 		return is_array( $body ) ? $body : null;
+	}
+
+	/**
+	 * Quita un warning/notice nuevo para que no active body.php-error en el escritorio.
+	 *
+	 * @param  array{type?:int,message?:string,file?:string,line?:int}|null $before
+	 */
+	public static function discard_new_php_error( $before ): void {
+		if ( ! function_exists( 'error_get_last' ) || ! function_exists( 'error_clear_last' ) ) {
+			return;
+		}
+		$after = error_get_last();
+		if ( null === $after ) {
+			return;
+		}
+		if ( is_array( $before ) && $before === $after ) {
+			return;
+		}
+		error_clear_last();
 	}
 
 	/**

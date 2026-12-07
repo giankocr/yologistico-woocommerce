@@ -71,4 +71,20 @@ final class UpdaterTest extends TestCase {
 			)
 		);
 	}
+
+	public function test_discard_new_php_error_limpia_aviso_nuevo(): void {
+		if ( ! function_exists( 'error_clear_last' ) ) {
+			$this->markTestSkipped( 'error_clear_last no disponible' );
+		}
+
+		$before = error_get_last();
+		// Genera un aviso controlado (propiedad sobre null).
+		@$undefined->slug;
+		$mid = error_get_last();
+		$this->assertNotNull( $mid );
+		$this->assertNotSame( $before, $mid );
+
+		YL_Updater::discard_new_php_error( $before );
+		$this->assertNull( error_get_last() );
+	}
 }
