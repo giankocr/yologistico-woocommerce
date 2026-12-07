@@ -27,14 +27,26 @@
 	flex-wrap: wrap;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 12px 20px;
-	margin: 8px 0 16px;
-	padding: 18px 20px;
+	gap: 16px 24px;
+	margin: 8px 0 20px;
+	padding: 22px 24px;
 	background:
 		linear-gradient(135deg, rgba(37, 99, 235, 0.07) 0%, rgba(37, 99, 235, 0.01) 50%, #fff 100%),
 		var(--yl-card);
 	border: 1px solid var(--yl-line);
 	border-radius: 10px;
+}
+
+#yl-yologistico-settings .yl-hero__brand {
+	flex: 1 1 16rem;
+	min-width: 0;
+}
+
+#yl-yologistico-settings .yl-hero__logo {
+	display: block;
+	width: min(240px, 100%);
+	height: auto;
+	margin: 0 0 12px;
 }
 
 #yl-yologistico-settings .yl-hero__title {
@@ -50,7 +62,7 @@
 	margin: 0;
 	max-width: 36rem;
 	font-size: 14px;
-	line-height: 1.5;
+	line-height: 1.55;
 	color: var(--yl-muted);
 }
 

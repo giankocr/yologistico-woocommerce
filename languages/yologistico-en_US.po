@@ -5,7 +5,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: yologistico\n"
 
-#: includes/class-yl-admin-order.php:37 includes/class-yl-settings.php:250 includes/class-yl-settings.php:251
+#: includes/class-yl-admin-order.php:37 includes/class-yl-settings.php:240 includes/class-yl-settings.php:241 includes/class-yl-settings.php:435
 msgid "YoLogístico"
 msgstr "YoLogístico"
 
@@ -53,11 +53,11 @@ msgstr "Delivery point"
 msgid "Si cambias el pin o los datos de envío del pedido y guardas, YoLogístico actualiza el trabajo (solo antes de salir en ruta)."
 msgstr "If you change the pin or shipping details and save, YoLogístico updates the job (only before it goes on the road)."
 
-#: includes/class-yl-admin-order.php:101 includes/class-yl-settings.php:671
+#: includes/class-yl-admin-order.php:101 includes/class-yl-settings.php:674
 msgid "Latitud"
 msgstr "Latitude"
 
-#: includes/class-yl-admin-order.php:103 includes/class-yl-settings.php:675
+#: includes/class-yl-admin-order.php:103 includes/class-yl-settings.php:678
 msgid "Longitud"
 msgstr "Longitude"
 
@@ -293,235 +293,235 @@ msgstr "YoLogístico: %s"
 msgid "Pedido marcado como Completado: YoLogístico confirmó la entrega."
 msgstr "Order marked as Completed: YoLogístico confirmed the delivery."
 
-#: includes/class-yl-settings.php:84
+#: includes/class-yl-settings.php:74
 msgid "Ajustes"
 msgstr "Settings"
 
-#: includes/class-yl-settings.php:89 includes/class-yl-settings.php:430
+#: includes/class-yl-settings.php:79 includes/class-yl-settings.php:425
 msgid "Guía"
 msgstr "Guide"
 
-#: includes/class-yl-settings.php:125 includes/class-yl-settings.php:574
+#: includes/class-yl-settings.php:115 includes/class-yl-settings.php:577
 msgid "Mostrar"
 msgstr "Show"
 
-#: includes/class-yl-settings.php:126
+#: includes/class-yl-settings.php:116
 msgid "Ocultar"
 msgstr "Hide"
 
-#: includes/class-yl-settings.php:199
+#: includes/class-yl-settings.php:189
 msgid "Pendiente de pago"
 msgstr "Pending payment"
 
-#: includes/class-yl-settings.php:200
+#: includes/class-yl-settings.php:190
 msgid "Procesando"
 msgstr "Processing"
 
-#: includes/class-yl-settings.php:201
+#: includes/class-yl-settings.php:191
 msgid "En espera"
 msgstr "On hold"
 
-#: includes/class-yl-settings.php:202
+#: includes/class-yl-settings.php:192
 msgid "Completado"
 msgstr "Completed"
 
-#: includes/class-yl-settings.php:405
+#: includes/class-yl-settings.php:400
 msgid "Listo"
 msgstr "Done"
 
-#: includes/class-yl-settings.php:407
+#: includes/class-yl-settings.php:402
 msgid "Pendiente"
 msgstr "Pending"
 
-#: includes/class-yl-settings.php:426
+#: includes/class-yl-settings.php:421
 msgid "Conectar"
 msgstr "Connect"
 
-#: includes/class-yl-settings.php:427
+#: includes/class-yl-settings.php:422
 msgid "Envíos"
 msgstr "Shipping"
 
-#: includes/class-yl-settings.php:428 includes/class-yl-settings.php:612
+#: includes/class-yl-settings.php:423 includes/class-yl-settings.php:615
 msgid "Seguimiento"
 msgstr "Tracking"
 
-#: includes/class-yl-settings.php:429
+#: includes/class-yl-settings.php:424
 msgid "Mapa"
 msgstr "Map"
 
-#: includes/class-yl-settings.php:441
+#: includes/class-yl-settings.php:444
 msgid "Tu tienda está lista para enviar pedidos a YoLogístico."
 msgstr "Your store is ready to send orders to YoLogístico."
 
-#: includes/class-yl-settings.php:442
+#: includes/class-yl-settings.php:445
 msgid "Pega aquí los datos de conexión que te entregó YoLogístico."
 msgstr "Paste the connection details YoLogístico gave you here."
 
-#: includes/class-yl-settings.php:447
+#: includes/class-yl-settings.php:450
 msgid "v%s"
 msgstr "v%s"
 
-#: includes/class-yl-settings.php:449
+#: includes/class-yl-settings.php:452
 msgid "Buscar actualizaciones"
 msgstr "Check for updates"
 
-#: includes/class-yl-settings.php:458
+#: includes/class-yl-settings.php:461
 msgid "Listo: ya consultamos si hay una versión nueva."
 msgstr "Done: we checked whether a new version is available."
 
-#: includes/class-yl-settings.php:474
+#: includes/class-yl-settings.php:477
 msgid "Hay una versión nueva (%1$s → %2$s)"
 msgstr "A new version is available (%1$s → %2$s)"
 
-#: includes/class-yl-settings.php:485
+#: includes/class-yl-settings.php:488
 msgid "Actualizar ahora"
 msgstr "Update now"
 
-#: includes/class-yl-settings.php:492
+#: includes/class-yl-settings.php:495
 msgid "Tu plugin ya está al día."
 msgstr "Your plugin is up to date."
 
-#: includes/class-yl-settings.php:501
+#: includes/class-yl-settings.php:504
 msgid "Conexión lista"
 msgstr "Connection ready"
 
-#: includes/class-yl-settings.php:507
+#: includes/class-yl-settings.php:510
 msgid "Completa los 3 datos abajo"
 msgstr "Fill in the 3 details below"
 
-#: includes/class-yl-settings.php:511
+#: includes/class-yl-settings.php:514
 msgid "Código"
 msgstr "Code"
 
-#: includes/class-yl-settings.php:515
+#: includes/class-yl-settings.php:518
 msgid "Dirección"
 msgstr "Address"
 
-#: includes/class-yl-settings.php:519
+#: includes/class-yl-settings.php:522
 msgid "Clave"
 msgstr "Key"
 
-#: includes/class-yl-settings.php:527
+#: includes/class-yl-settings.php:530
 msgid "Secciones de YoLogístico"
 msgstr "YoLogístico sections"
 
-#: includes/class-yl-settings.php:542
+#: includes/class-yl-settings.php:545
 msgid "Datos de conexión"
 msgstr "Connection details"
 
-#: includes/class-yl-settings.php:543
+#: includes/class-yl-settings.php:546
 msgid "Usa exactamente los valores que te envió YoLogístico. No uses las claves ck_ / cs_ de WooCommerce."
 msgstr "Use exactly the values YoLogístico sent you. Do not use WooCommerce ck_ / cs_ keys."
 
-#: includes/class-yl-settings.php:550
+#: includes/class-yl-settings.php:553
 msgid "Código de la tienda"
 msgstr "Store code"
 
-#: includes/class-yl-settings.php:558
+#: includes/class-yl-settings.php:561
 msgid "Dirección de conexión"
 msgstr "Connection address"
 
-#: includes/class-yl-settings.php:566
+#: includes/class-yl-settings.php:569
 msgid "Clave de seguridad"
 msgstr "Security key"
 
-#: includes/class-yl-settings.php:568
+#: includes/class-yl-settings.php:571
 msgid "Guardada"
 msgstr "Saved"
 
-#: includes/class-yl-settings.php:572
+#: includes/class-yl-settings.php:575
 msgid "Déjala vacía para conservarla"
 msgstr "Leave empty to keep it"
 
-#: includes/class-yl-settings.php:583
+#: includes/class-yl-settings.php:586
 msgid "Cuándo enviar a YoLogístico"
 msgstr "When to send to YoLogístico"
 
-#: includes/class-yl-settings.php:584
+#: includes/class-yl-settings.php:587
 msgid "Sin marcar nada: solo con el botón del pedido. Cuando la entrega termina, el pedido pasa a Completado solo."
 msgstr "With nothing checked: only via the order button. When delivery finishes, the order moves to Completed automatically."
 
-#: includes/class-yl-settings.php:588
+#: includes/class-yl-settings.php:591
 msgid "Enviar solo al pasar a:"
 msgstr "Send automatically when moving to:"
 
-#: includes/class-yl-settings.php:613
+#: includes/class-yl-settings.php:616
 msgid "Qué ve el cliente sobre su envío."
 msgstr "What the customer sees about their shipment."
 
-#: includes/class-yl-settings.php:623
+#: includes/class-yl-settings.php:626
 msgid "Mostrar «Seguir mi envío» en los correos"
 msgstr "Show “Track my shipment” in emails"
 
-#: includes/class-yl-settings.php:629
+#: includes/class-yl-settings.php:632
 msgid "Sitios de seguimiento permitidos"
 msgstr "Allowed tracking websites"
 
-#: includes/class-yl-settings.php:631
+#: includes/class-yl-settings.php:634
 msgid "Solo se muestran enlaces de estos sitios (separados por coma). Lo normal: yologistico.com."
 msgstr "Only links from these websites are shown (comma separated). Usually: yologistico.com."
 
-#: includes/class-yl-settings.php:640
+#: includes/class-yl-settings.php:643
 msgid "Mapa al pagar"
 msgstr "Map at checkout"
 
-#: includes/class-yl-settings.php:641
+#: includes/class-yl-settings.php:644
 msgid "El cliente marca el punto exacto de entrega al finalizar la compra."
 msgstr "The customer marks the exact delivery point at checkout."
 
-#: includes/class-yl-settings.php:651
+#: includes/class-yl-settings.php:654
 msgid "Mostrar el mapa al pagar"
 msgstr "Show the map at checkout"
 
-#: includes/class-yl-settings.php:662
+#: includes/class-yl-settings.php:665
 msgid "Obligar a marcar el punto antes de pagar"
 msgstr "Require marking the point before paying"
 
-#: includes/class-yl-settings.php:668
+#: includes/class-yl-settings.php:671
 msgid "Centro del mapa y ubicaciones guardadas"
 msgstr "Map center and saved locations"
 
-#: includes/class-yl-settings.php:679
+#: includes/class-yl-settings.php:682
 msgid "Ubicaciones por cliente"
 msgstr "Locations per customer"
 
-#: includes/class-yl-settings.php:689
+#: includes/class-yl-settings.php:692
 msgid "Cómo conectar"
 msgstr "How to connect"
 
-#: includes/class-yl-settings.php:690
+#: includes/class-yl-settings.php:693
 msgid "Si el plugin ya está activo, empieza en el paso 2."
 msgstr "If the plugin is already active, start at step 2."
 
-#: includes/class-yl-settings.php:697
+#: includes/class-yl-settings.php:700
 msgid "Activa el plugin"
 msgstr "Activate the plugin"
 
-#: includes/class-yl-settings.php:698
+#: includes/class-yl-settings.php:701
 msgid "En WordPress: Plugins → Plugins instalados."
 msgstr "In WordPress: Plugins → Installed Plugins."
 
-#: includes/class-yl-settings.php:704
+#: includes/class-yl-settings.php:707
 msgid "Pega los datos de conexión"
 msgstr "Paste the connection details"
 
-#: includes/class-yl-settings.php:705
+#: includes/class-yl-settings.php:708
 msgid "En la pestaña Conectar, ingresa el código, la dirección y la clave que te dio YoLogístico."
 msgstr "On the Connect tab, enter the code, address, and key YoLogístico gave you."
 
-#: includes/class-yl-settings.php:711
+#: includes/class-yl-settings.php:714
 msgid "Guarda los cambios"
 msgstr "Save changes"
 
-#: includes/class-yl-settings.php:712
+#: includes/class-yl-settings.php:715
 msgid "Al guardar, la conexión automática se configura sola."
 msgstr "When you save, the automatic connection is set up for you."
 
-#: includes/class-yl-settings.php:718
+#: includes/class-yl-settings.php:721
 msgid "Ir a Conectar"
 msgstr "Go to Connect"
 
-#: includes/class-yl-settings.php:723
+#: includes/class-yl-settings.php:726
 msgid "Guardar cambios"
 msgstr "Save changes"
 

@@ -245,6 +245,11 @@ final class YL_Settings {
 		);
 	}
 
+	/** URL pública de un asset empaquetado (logo / iconos de marca). */
+	public static function img_url( string $file ): string {
+		return plugins_url( 'assets/img/' . ltrim( $file, '/' ), YOLOGISTICO_WC_FILE );
+	}
+
 	public static function register(): void {
 		register_setting(
 			'yologistico',
@@ -423,8 +428,16 @@ final class YL_Settings {
 		<div class="wrap" id="yl-yologistico-settings" data-yl-active-tab="<?php echo esc_attr( $active_tab ); ?>" data-yl-ready="<?php echo $ready ? '1' : '0'; ?>">
 
 			<header class="yl-hero">
-				<div class="yl-hero__text">
-					<h1 class="yl-hero__title"><?php echo esc_html( get_admin_page_title() ); ?></h1>
+				<div class="yl-hero__brand">
+					<img
+						class="yl-hero__logo"
+						src="<?php echo esc_url( self::img_url( 'logo.svg' ) ); ?>"
+						alt="<?php echo esc_attr__( 'YoLogístico', 'yologistico' ); ?>"
+						width="220"
+						height="38"
+						decoding="async"
+					/>
+					<h1 class="yl-hero__title screen-reader-text"><?php echo esc_html( get_admin_page_title() ); ?></h1>
 					<p class="yl-hero__lead">
 						<?php
 						echo $ready
