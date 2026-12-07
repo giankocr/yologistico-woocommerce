@@ -1,163 +1,98 @@
 /**
- * Pantalla WooCommerce → YoLogístico: jerarquía clara y estado de conexión.
+ * Solo WooCommerce → YoLogístico.
+ * Todo bajo #yl-yologistico-settings: no tocar barra superior ni menú lateral.
  */
-.yl-settings {
-  max-width: 920px;
+
+/* Contenedor: el .wrap de WP ya da tipografía y márgenes. */
+#yl-yologistico-settings {
+	max-width: 960px;
 }
 
-.yl-settings__hero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin: 0 0 20px;
-  padding: 18px 20px;
-  background: #fff;
-  border: 1px solid #c3c4c7;
-  border-radius: 8px;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+/* Acciones bajo el título (botones nativos .button). */
+#yl-yologistico-settings .yl-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 12px 0 16px;
 }
 
-.yl-settings__hero h1 {
-  margin: 0 0 6px;
-  padding: 0;
-  font-size: 1.5rem;
-  line-height: 1.3;
+/* Lista del aviso de estado (clases notice de WP). */
+#yl-yologistico-settings .yl-status-list {
+	margin: 8px 0 0 1.25em;
+	list-style: disc;
 }
 
-.yl-settings__hero-lead {
-  margin: 0;
-  max-width: 36rem;
-  color: #50575e;
-  font-size: 13px;
-  line-height: 1.55;
+#yl-yologistico-settings .yl-status-list li {
+	margin: 0 0 4px;
 }
 
-.yl-settings__status {
-  min-width: 220px;
-  padding: 12px 14px;
-  border-radius: 6px;
-  border: 1px solid #c3c4c7;
-  background: #f6f7f7;
+#yl-yologistico-settings .yl-status-ok {
+	color: #007017;
+	font-weight: 600;
 }
 
-.yl-settings__status.is-ready {
-  border-color: #00a32a;
-  background: #edfaef;
+#yl-yologistico-settings .yl-status-miss {
+	color: #b32d2e;
+	font-weight: 600;
 }
 
-.yl-settings__status.is-setup {
-  border-color: #dba617;
-  background: #fcf9e8;
+/*
+ * Paneles de pestaña: el contenido vive debajo del nav-tab-wrapper nativo.
+ * Sin reinventar tipografía: solo contenedor blanco alineado al admin.
+ */
+#yl-yologistico-settings .yl-panel {
+	margin: 0 0 16px;
+	padding: 8px 16px 4px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-top: none;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 }
 
-.yl-settings__status-title {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #1d2327;
+#yl-yologistico-settings .yl-panel[hidden] {
+	display: none !important;
 }
 
-.yl-settings__checklist {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+#yl-yologistico-settings .yl-panel > h2 {
+	margin: 12px 0 8px;
+	padding: 0;
+	font-size: 1.3em;
 }
 
-.yl-settings__checklist li {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  margin: 0 0 6px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: #1d2327;
+#yl-yologistico-settings .yl-panel > .description {
+	margin-top: 0;
+	max-width: 42rem;
 }
 
-.yl-settings__checklist li:last-child {
-  margin-bottom: 0;
+/* Guía: pasos y enlaces sin estilos globales. */
+#yl-yologistico-settings .yl-steps {
+	max-width: 42rem;
+	margin: 0 0 1em 1.25em;
 }
 
-.yl-settings__dot {
-  flex: 0 0 auto;
-  width: 8px;
-  height: 8px;
-  margin-top: 4px;
-  border-radius: 50%;
-  background: #dcdcde;
+#yl-yologistico-settings .yl-steps li {
+	margin: 0 0 0.5em;
 }
 
-.yl-settings__dot.is-ok {
-  background: #00a32a;
+#yl-yologistico-settings .yl-links {
+	margin: 0 0 1em;
+	padding: 0;
+	list-style: none;
+	max-width: 42rem;
 }
 
-.yl-settings__dot.is-miss {
-  background: #d63638;
+#yl-yologistico-settings .yl-links li {
+	margin: 0 0 0.75em;
 }
 
-.yl-settings__card {
-  margin: 0 0 20px;
-  padding: 16px 18px 8px;
-  background: #fff;
-  border: 1px solid #c3c4c7;
-  border-radius: 8px;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+#yl-yologistico-settings .yl-links .description {
+	display: block;
+	margin-top: 2px;
 }
 
-.yl-settings__card h2 {
-  margin: 0 0 6px;
-  padding: 0;
-  font-size: 1.05rem;
-}
-
-.yl-settings__card > p {
-  margin: 0 0 12px;
-  max-width: 40rem;
-  color: #50575e;
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.yl-settings__card .form-table {
-  margin-top: 0;
-}
-
-.yl-settings__card .form-table th {
-  width: 220px;
-  padding-left: 0;
-}
-
-.yl-settings__hint {
-  margin: 0 0 16px;
-  padding: 10px 12px;
-  border-left: 3px solid #2271b1;
-  background: #f0f6fc;
-  color: #1d2327;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.yl-settings__footer {
-  margin: 8px 0 0;
-  padding: 14px 16px;
-  background: #f6f7f7;
-  border: 1px solid #dcdcde;
-  border-radius: 6px;
-}
-
-.yl-settings__footer p {
-  margin: 0 0 8px;
-  font-size: 13px;
-  color: #50575e;
-}
-
-.yl-settings__footer p:last-child {
-  margin-bottom: 0;
-}
-
-.yl-settings__footer code {
-  font-size: 12px;
+#yl-yologistico-settings .yl-footer {
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid #dcdcde;
+	color: #646970;
 }

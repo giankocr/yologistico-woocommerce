@@ -143,10 +143,11 @@ final class YL_Webhooks {
 				$wh = wc_get_webhook( $id );
 				$ok = $wh instanceof WC_Webhook && 'active' === $wh->get_status();
 			}
-			$parts[] = $topic . ( $ok ? ' ✓' : ' ✗' );
+			/* Sin emoji: algunos paneles rompen la codificación (se ve «��»). */
+			$parts[] = $topic . ( $ok ? ' (ok)' : ' (falta)' );
 		}
 
-		return implode( ' · ', $parts );
+		return implode( ', ', $parts );
 	}
 
 	/** Desactiva (no borra) los webhooks al desactivar el plugin. */
