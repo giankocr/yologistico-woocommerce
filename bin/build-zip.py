@@ -41,14 +41,14 @@ with zipfile.ZipFile(versioned, "w", zipfile.ZIP_DEFLATED) as z:
 shutil.copyfile(versioned, stable)
 
 # Manifiesto público: WordPress lo lee sin que el dueño de la tienda entre a GitHub.
-# download_url usa el asset de nombre estable en /releases/latest/download/…
+# download_url apunta al ZIP con versión (más fiable que /latest/ + nombre estable).
 update = {
     "name": "YoLogístico para WooCommerce",
     "slug": "yologistico",
     "version": version,
     "download_url": (
         "https://github.com/giankocr/yologistico-woocommerce/"
-        "releases/latest/download/yologistico-woocommerce.zip"
+        f"releases/download/v{version}/yologistico-woocommerce-{version}.zip"
     ),
     "details_url": "https://yologistico.com",
     "homepage": "https://yologistico.com",

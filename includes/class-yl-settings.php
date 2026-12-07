@@ -431,22 +431,37 @@ final class YL_Settings {
 			<?php
 			$plugin_update = class_exists( 'YL_Updater' ) ? YL_Updater::available() : null;
 			if ( is_array( $plugin_update ) ) :
-				$update_url = self_admin_url( 'plugins.php' );
+				$upgrade_url = YL_Updater::upgrade_url();
+				$plugins_url = self_admin_url( 'plugins.php' );
 				?>
-				<div class="yl-callout yl-callout--warn">
-					<p>
-						<?php
-						echo esc_html(
-							sprintf(
-								/* translators: 1: versión instalada, 2: versión nueva */
-								__( 'Hay una versión nueva del plugin (%1$s → %2$s). Actualízala aquí en WordPress (no hace falta entrar a GitHub).', 'yologistico' ),
-								YOLOGISTICO_WC_VERSION,
-								$plugin_update['version']
-							)
-						);
-						?>
-						<a href="<?php echo esc_url( $update_url ); ?>"><?php esc_html_e( 'Actualizar en Plugins', 'yologistico' ); ?></a>
-					</p>
+				<div class="yl-callout yl-callout--warn yl-callout--update">
+					<div class="yl-callout__body">
+						<p class="yl-callout__title">
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: 1: versión instalada, 2: versión nueva */
+									__( 'Hay una versión nueva (%1$s → %2$s)', 'yologistico' ),
+									YOLOGISTICO_WC_VERSION,
+									$plugin_update['version']
+								)
+							);
+							?>
+						</p>
+						<p class="yl-callout__text">
+							<?php esc_html_e( 'Pulsa Actualizar ahora: WordPress la descarga e instala solo. No hace falta bajar el ZIP a mano.', 'yologistico' ); ?>
+						</p>
+					</div>
+					<div class="yl-callout__actions">
+						<?php if ( '' !== $upgrade_url ) : ?>
+							<a class="button button-primary" href="<?php echo esc_url( $upgrade_url ); ?>">
+								<?php esc_html_e( 'Actualizar ahora', 'yologistico' ); ?>
+							</a>
+						<?php endif; ?>
+						<a class="button" href="<?php echo esc_url( $plugins_url ); ?>">
+							<?php esc_html_e( 'Ver en Plugins', 'yologistico' ); ?>
+						</a>
+					</div>
 				</div>
 			<?php endif; ?>
 
