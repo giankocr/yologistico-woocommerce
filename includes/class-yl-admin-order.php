@@ -65,18 +65,22 @@ final class YL_Admin_Order {
 		echo '<p style="margin:0 0 8px"><strong>' . esc_html__( 'Envío a YoLogístico', 'yologistico' ) . '</strong></p>';
 		if ( is_array( $snapshot ) && ! empty( $snapshot['stage'] ) ) {
 			echo '<p class="yl-muted" style="margin:0">' . esc_html__( 'Este pedido ya tiene trabajo en YoLogístico.', 'yologistico' ) . '</p>';
-		} elseif ( $marked ) {
-			$at = (string) $order->get_meta( YL_Dispatch::META_AT );
-			echo '<p class="yl-muted" style="margin:0 0 6px">' . esc_html__( 'Marcado. Si el webhook falló, YoLogístico lo reintentará con esta actualización.', 'yologistico' ) . '</p>';
-			if ( '' !== $at ) {
-				echo '<p class="yl-muted" style="margin:0">' . esc_html( sprintf( /* translators: %s: ISO datetime */ __( 'Marcado el %s', 'yologistico' ), $at ) ) . '</p>';
-			}
 		} else {
-			echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html__( 'El pedido llega solo a la cola de YoLogístico por webhook. Usa el botón solo si no apareció allí.', 'yologistico' ) . '</p>';
+			if ( $marked ) {
+				$at = (string) $order->get_meta( YL_Dispatch::META_AT );
+				echo '<p class="yl-muted" style="margin:0 0 6px">' . esc_html__( 'Marcado para la cola. Si no aparece en YoLogístico, pulsa Reenviar.', 'yologistico' ) . '</p>';
+				if ( '' !== $at ) {
+					echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html( sprintf( /* translators: %s: ISO datetime */ __( 'Marcado el %s', 'yologistico' ), $at ) ) . '</p>';
+				}
+			} else {
+				echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html__( 'El pedido llega solo a la cola de YoLogístico por webhook. Usa el botón solo si no apareció allí.', 'yologistico' ) . '</p>';
+			}
 			echo '<p style="margin:0"><a class="button button-primary" href="' . esc_url( YL_Dispatch::dispatch_url( $order ) ) . '">' . esc_html__( 'Reenviar a YoLogístico', 'yologistico' ) . '</a></p>';
-			$auto = YL_Settings::auto_dispatch_statuses();
-			if ( array() !== $auto ) {
-				echo '<p class="yl-muted" style="margin:8px 0 0">' . esc_html( sprintf( /* translators: %s: status slugs */ __( 'También se marca solo al pasar a: %s', 'yologistico' ), implode( ', ', $auto ) ) ) . '</p>';
+			if ( ! $marked ) {
+				$auto = YL_Settings::auto_dispatch_statuses();
+				if ( array() !== $auto ) {
+					echo '<p class="yl-muted" style="margin:8px 0 0">' . esc_html( sprintf( /* translators: %s: status slugs */ __( 'También se marca solo al pasar a: %s', 'yologistico' ), implode( ', ', $auto ) ) ) . '</p>';
+				}
 			}
 		}
 		echo '</div>';

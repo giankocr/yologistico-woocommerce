@@ -9,7 +9,7 @@ Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y 
 | Pieza | Detalle |
 |---|---|
 | Webhooks | Al guardar ID + URL + secreto del panel, crea/actualiza `order.created`, `order.updated` y `order.deleted`. No hay que crearlos a mano. Al desactivar se pausan; al desinstalar se borran con el resto de opciones y transients. |
-| Caja en el pedido | Tarjetas de Recogida/Entrega con avance. Botón «Enviar a YoLogístico» opcional (reintento si el webhook falló). Punto de entrega editable mientras no esté en ruta; si ya salió, aviso de contactar al centro de control. |
+| Caja en el pedido | Tarjetas de Recogida/Entrega con avance. Botón «Reenviar a YoLogístico» también si ya está marcado (fuerza otro `order.updated`). Punto de entrega editable mientras no esté en ruta; si ya salió, aviso de contactar al centro de control. |
 | Llegada a YoLogístico | Automática por webhook (`order.created` / `order.updated`): el pedido cae en la **cola online** sin fecha ni unidad. «Recuperar pedidos» en el panel es solo respaldo. |
 | Comprador | Etapa y botón «Seguir mi envío» en Mi cuenta → Pedidos y en los correos del pedido. |
 | Mapa de entrega | Leaflet + Nominatim (proxy AJAX). Checkout clásico, shortcode `[yologistico_delivery_map]` y checkout por bloques (Store API `extensions.yologistico`). El cliente puede guardar varias ubicaciones; se recuerda la última y se puede cambiar por pedido. |
@@ -53,6 +53,11 @@ python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 Los archivos en `assets/img/` son copias del isotipo/logo oficiales de `brand/`
 (en el monorepo). Si la marca cambia, vuelve a copiarlos desde ahí; no se regeneran
 solo en este repo.
+
+## 1.7.9
+
+- Los pedidos llegan solos a la cola por webhook; el botón es un reintento.
+- Si el pedido ya está «Marcado» y aún no hay trabajo, el botón **Reenviar** vuelve a guardar y dispara otro `order.updated`.
 
 ## 1.7.8
 
