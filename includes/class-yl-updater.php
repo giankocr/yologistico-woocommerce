@@ -449,6 +449,9 @@ final class YL_Updater {
 
 	/** @return object */
 	private static function plugin_offer( string $version, string $package, string $url ) {
+		$icon_1x = plugins_url( 'assets/img/icon-192.png', YOLOGISTICO_WC_FILE );
+		$icon_2x = plugins_url( 'assets/img/icon-256.png', YOLOGISTICO_WC_FILE );
+
 		return (object) array(
 			'id'            => 'yologistico-woocommerce',
 			'slug'          => dirname( plugin_basename( YOLOGISTICO_WC_FILE ) ),
@@ -456,7 +459,11 @@ final class YL_Updater {
 			'new_version'   => $version,
 			'url'           => '' !== $url ? $url : self::DETAILS_URL,
 			'package'       => $package,
-			'icons'         => array(),
+			'icons'         => array(
+				'1x'  => $icon_1x,
+				'2x'  => $icon_2x,
+				'svg' => plugins_url( 'assets/img/logo.svg', YOLOGISTICO_WC_FILE ),
+			),
 			'banners'       => array(),
 			'banners_rtl'   => array(),
 			'tested'        => '6.7',

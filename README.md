@@ -50,6 +50,14 @@ python3 bin/i18n.py         # regenera la plantilla .pot y compila los .mo
 python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 ```
 
+Los archivos en `assets/img/` son copias del isotipo/logo oficiales de `brand/`
+(en el monorepo). Si la marca cambia, vuelve a copiarlos desde ahí; no se regeneran
+solo en este repo.
+
+## 1.7.8
+
+- Logo oficial (copia de `brand/`) en la cabecera de ajustes y en Plugins → Actualizaciones.
+
 ## 1.7.7
 
 - Sin enlaces al panel ni a descargas (el comercio solo configura en WooCommerce).
