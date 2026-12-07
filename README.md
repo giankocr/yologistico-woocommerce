@@ -2,12 +2,13 @@
 
 Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y la **entrega** que hace YoLogístico, da al comprador el botón «Seguir mi envío» y (opcional) un **mapa OpenStreetMap** en el checkout para marcar la ubicación exacta.
 
-> Parte del Plan 3 (tiendas en línea). La creación de trabajos NO depende del plugin: la hacen los webhooks nativos de WooCommerce. El plugin **muestra** el avance y **guarda** `_yologistico_lat` / `_yologistico_lng` en el pedido.
+> Parte del Plan 3 (tiendas en línea). El plugin **registra solo** los webhooks nativos de WooCommerce, **muestra** el avance y **guarda** `_yologistico_lat` / `_yologistico_lng` en el pedido.
 
 ## Qué hace
 
 | Pieza | Detalle |
 |---|---|
+| Webhooks | Al guardar ID + URL + secreto del panel, crea/actualiza `order.created`, `order.updated` y `order.deleted`. No hay que crearlos a mano. Al desactivar se pausan; al desinstalar se borran con el resto de opciones y transients. |
 | Caja en el pedido | Botón «Enviar a YoLogístico» (o estados automáticos en Ajustes). Tarjetas de Recogida/Entrega con avance. Punto de entrega editable mientras no esté en ruta; si ya salió, aviso de contactar al centro de control. |
 | Quién decide el envío | El gestor de la tienda. Por defecto no se crea trabajo al nacer el pedido; hace falta el botón o configurar estados (p. ej. `processing`, `on-hold`). |
 | Comprador | Etapa y botón «Seguir mi envío» en Mi cuenta → Pedidos y en los correos del pedido. |
@@ -28,13 +29,12 @@ Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y 
 
 ## Instalar (en una tienda de pruebas)
 
-1. Descarga `yologistico-woocommerce-1.3.0.zip` de la sección *Releases* de este repositorio (o genera el tuyo, abajo).
+1. Descarga `yologistico-woocommerce-1.4.0.zip` de la sección *Releases* de este repositorio (o genera el tuyo, abajo).
 2. WordPress → Plugins → Añadir nuevo → Subir plugin → Activar.
 3. En el panel de YoLogístico: Ajustes → **Tiendas en línea** → Conectar tienda → WooCommerce. Copia el **ID**, la **dirección del webhook** y el **secreto** (se muestra una sola vez).
-4. En WooCommerce → Ajustes → Avanzado → **Webhooks**, crea tres webhooks (Pedido creado, Pedido actualizado, Pedido eliminado) con la dirección y el secreto de YoLogístico, API v3, estado Activo.
-5. En WooCommerce → **YoLogístico**, pega el ID de la tienda y el secreto.
-6. Opcional (para «Recuperar pedidos» y para escribir sin plugin): WooCommerce → Ajustes → Avanzado → API REST → clave de Lectura/Escritura, y pégala en «Claves» en el panel de YoLogístico.
-7. En el panel de YoLogístico, en la tienda, marca «La tienda tiene el plugin de YoLogístico» y enciende «Recibir pedidos».
+4. En WooCommerce → **YoLogístico**, pega ID, URL del webhook y secreto → **Guardar**. El plugin crea solo los 3 webhooks (no hace falta Ajustes → Avanzado → Webhooks).
+5. Opcional (para «Recuperar pedidos» y para escribir sin plugin): WooCommerce → Ajustes → Avanzado → API REST → clave de Lectura/Escritura, y pégala en «Claves» en el panel de YoLogístico.
+6. En el panel de YoLogístico, en la tienda, marca «La tienda tiene el plugin de YoLogístico» y enciende «Recibir pedidos».
 
 Requisitos del lado de YoLogístico: la llave global `ECOMMERCE_INTEGRATIONS_ENABLED=true` y la funcionalidad «Tiendas en línea» encendida en la organización (las dos están apagadas por defecto).
 

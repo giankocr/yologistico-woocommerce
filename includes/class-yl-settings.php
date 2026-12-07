@@ -25,6 +25,24 @@ final class YL_Settings {
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
+		// Tras guardar ajustes, asegurar webhooks (también cubre el primer alta).
+		add_action( 'admin_init', array( __CLASS__, 'maybe_sync_webhooks_after_save' ), 99 );
+	}
+
+	/** Si acabamos de guardar la página de YoLogístico, sincroniza webhooks. */
+	public static function maybe_sync_webhooks_after_save(): void {
+		if ( empty( $_GET['settings-updated'] ) || empty( $_GET['page'] ) || 'yologistico' !== $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		$result = YL_Webhooks::sync();
+		if ( $result['ok'] ) {
+			YL_Admin_Notices::add( 'success', $result['message'] );
+		} elseif ( '' !== YL_Settings::secret() && '' !== YL_Webhooks::delivery_url() ) {
+			YL_Admin_Notices::add( 'warning', $result['message'] );
+		}
 	}
 
 	/**
@@ -137,6 +155,17 @@ final class YL_Settings {
 				'sanitize_callback' => static function ( $value ) {
 					$value = trim( (string) $value );
 					return preg_match( '/^[0-9a-f-]{36}$/i', $value ) ? strtolower( $value ) : '';
+				},
+			)
+		);
+		register_setting(
+			'yologistico',
+			YL_Webhooks::OPTION_URL,
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => static function ( $value ) {
+					$value = esc_url_raw( trim( (string) $value ), array( 'https' ) );
+					return is_string( $value ) ? $value : '';
 				},
 			)
 		);
@@ -272,6 +301,15 @@ final class YL_Settings {
 			<p style="max-width:720px">
 				<?php esc_html_e( 'Conecta esta tienda con YoLogístico para ver en cada pedido el avance de la recogida y la entrega. Los datos de conexión están en el panel de YoLogístico → Ajustes → Tiendas en línea.', 'yologistico' ); ?>
 			</p>
+			<?php if ( ! $has_secret || '' === YL_Webhooks::delivery_url() ) : ?>
+				<div class="notice notice-error"><p>
+					<?php esc_html_e( 'Pega el ID, la URL del webhook y el secreto que muestra el panel al conectar la tienda. Al guardar, este plugin crea solo los 3 webhooks de WooCommerce.', 'yologistico' ); ?>
+				</p></div>
+			<?php else : ?>
+				<div class="notice notice-success inline"><p>
+					<?php esc_html_e( 'Conexión configurada. Los webhooks se mantienen solos; no hace falta crearlos a mano en WooCommerce → Avanzado.', 'yologistico' ); ?>
+				</p></div>
+			<?php endif; ?>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'yologistico' ); ?>
 				<table class="form-table" role="presentation">
@@ -280,10 +318,31 @@ final class YL_Settings {
 						<td><input id="yl-store-id" class="regular-text code" name="<?php echo esc_attr( self::OPTION_STORE_ID ); ?>" value="<?php echo esc_attr( (string) get_option( self::OPTION_STORE_ID, '' ) ); ?>" autocomplete="off" /></td>
 					</tr>
 					<tr>
+						<th scope="row"><label for="yl-webhook-url"><?php esc_html_e( 'URL del webhook', 'yologistico' ); ?></label></th>
+						<td>
+							<input id="yl-webhook-url" class="large-text code" name="<?php echo esc_attr( YL_Webhooks::OPTION_URL ); ?>" value="<?php echo esc_attr( YL_Webhooks::delivery_url() ); ?>" placeholder="https://…/api/v1/webhooks/ecommerce/…" autocomplete="off" />
+							<p class="description"><?php esc_html_e( 'La «dirección del webhook» del panel de YoLogístico (misma para pedido creado, actualizado y eliminado).', 'yologistico' ); ?></p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><label for="yl-secret"><?php esc_html_e( 'Secreto', 'yologistico' ); ?></label></th>
 						<td>
 							<input id="yl-secret" type="password" class="regular-text code" name="<?php echo esc_attr( self::OPTION_SECRET ); ?>" value="" autocomplete="new-password" placeholder="<?php echo $has_secret ? esc_attr__( 'Guardado — déjalo vacío para conservarlo', 'yologistico' ) : ''; ?>" />
-							<p class="description"><?php esc_html_e( 'El mismo secreto que pegaste en los webhooks de WooCommerce. No se vuelve a mostrar.', 'yologistico' ); ?></p>
+							<p class="description">
+								<?php if ( $has_secret ) : ?>
+									<strong style="color:#008a20"><?php esc_html_e( 'Secreto guardado.', 'yologistico' ); ?></strong>
+								<?php else : ?>
+									<strong style="color:#b32d2e"><?php esc_html_e( 'Aún no hay secreto.', 'yologistico' ); ?></strong>
+								<?php endif; ?>
+								<?php esc_html_e( ' El ylwh_… del panel (no las claves ck_/cs_). Al guardar se aplica a los webhooks automáticamente.', 'yologistico' ); ?>
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Webhooks', 'yologistico' ); ?></th>
+						<td>
+							<p class="description" style="margin:0"><?php echo esc_html( YL_Webhooks::status_summary() ); ?></p>
+							<p class="description"><?php esc_html_e( 'Se crean y actualizan solos. No los edites a mano en WooCommerce → Ajustes → Avanzado → Webhooks.', 'yologistico' ); ?></p>
 						</td>
 					</tr>
 					<tr>

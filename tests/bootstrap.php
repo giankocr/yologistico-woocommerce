@@ -83,8 +83,27 @@ class WC_Order {
 	public function save() { $this->saved++; }
 }
 
+function esc_url_raw( $url, $protocols = null ) {
+	$url = trim( (string) $url );
+	if ( 0 !== strpos( $url, 'https://' ) && 0 !== strpos( $url, 'http://' ) ) {
+		return '';
+	}
+	return $url;
+}
+function get_current_user_id() { return 1; }
+function update_option( $key, $value, $autoload = true ) {
+	$GLOBALS['yl_options'][ $key ] = $value;
+	return true;
+}
+function delete_option( $key ) {
+	unset( $GLOBALS['yl_options'][ $key ] );
+	return true;
+}
+function register_deactivation_hook() {}
+
 require __DIR__ . '/../includes/class-yl-signature.php';
 require __DIR__ . '/../includes/class-yl-snapshot.php';
 require __DIR__ . '/../includes/class-yl-locations.php';
 require __DIR__ . '/../includes/class-yl-settings.php';
+require __DIR__ . '/../includes/class-yl-webhooks.php';
 require __DIR__ . '/../includes/class-yl-rest.php';
