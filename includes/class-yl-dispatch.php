@@ -94,7 +94,7 @@ final class YL_Dispatch {
 		if ( self::mark( $order ) ) {
 			YL_Admin_Notices::add(
 				'success',
-				__( 'Pedido marcado para YoLogístico. El webhook de WooCommerce creará el trabajo en unos segundos.', 'yologistico' )
+				__( 'Pedido marcado para YoLogístico. El trabajo se creará en unos segundos.', 'yologistico' )
 			);
 		} else {
 			YL_Admin_Notices::add(

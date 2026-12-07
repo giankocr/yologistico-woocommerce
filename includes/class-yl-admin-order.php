@@ -67,7 +67,7 @@ final class YL_Admin_Order {
 			echo '<p class="yl-muted" style="margin:0">' . esc_html__( 'Este pedido ya tiene trabajo en YoLogístico.', 'yologistico' ) . '</p>';
 		} elseif ( $marked ) {
 			$at = (string) $order->get_meta( YL_Dispatch::META_AT );
-			echo '<p class="yl-muted" style="margin:0 0 6px">' . esc_html__( 'Marcado para envío. El webhook creará el trabajo en breve.', 'yologistico' ) . '</p>';
+			echo '<p class="yl-muted" style="margin:0 0 6px">' . esc_html__( 'Marcado para envío. El trabajo se creará en YoLogístico en breve.', 'yologistico' ) . '</p>';
 			if ( '' !== $at ) {
 				echo '<p class="yl-muted" style="margin:0">' . esc_html( sprintf( /* translators: %s: ISO datetime */ __( 'Marcado el %s', 'yologistico' ), $at ) ) . '</p>';
 			}

@@ -90,13 +90,13 @@ final class YL_Rest {
 		if ( '' === $secret ) {
 			return new WP_Error(
 				'yologistico_missing_secret',
-				__( 'Falta el secreto en WooCommerce → YoLogístico. Pégalo desde el panel (Claves → Generar secreto nuevo).', 'yologistico' ),
+				__( 'Falta la clave de seguridad en WooCommerce → YoLogístico. Pégala desde el panel (Claves → Generar clave nueva).', 'yologistico' ),
 				array( 'status' => 503 )
 			);
 		}
 
 		if ( ! YL_Signature::verify( $body, self::signature_header( $request ), $secret ) ) {
-			return new WP_Error( 'yologistico_bad_signature', __( 'Firma inválida: el secreto del plugin no coincide con el del panel.', 'yologistico' ), array( 'status' => 401 ) );
+			return new WP_Error( 'yologistico_bad_signature', __( 'Firma inválida: la clave de seguridad del plugin no coincide con la del panel.', 'yologistico' ), array( 'status' => 401 ) );
 		}
 
 		return true;

@@ -29,7 +29,7 @@ Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y 
 
 ## Instalar (en una tienda de pruebas)
 
-1. Descarga `yologistico-woocommerce-1.6.0.zip` de la sección *Releases* de este repositorio (o genera el tuyo, abajo).
+1. Descarga `yologistico-woocommerce-1.7.0.zip` de la sección *Releases* de este repositorio (o genera el tuyo, abajo).
 2. WordPress → Plugins → Añadir nuevo → Subir plugin → Activar.
    - Si el plugin **ya está instalado**, WordPress detecta la nueva release de GitHub y ofrece actualizar (o lo hace solo si las auto-actualizaciones están activas). No hace falta borrar el plugin a mano.
 3. En el panel de YoLogístico: Ajustes → **Tiendas en línea** → Conectar tienda → WooCommerce. Copia el **ID**, la **dirección del webhook** y el **secreto** (se muestra una sola vez).
@@ -47,6 +47,11 @@ vendor/bin/phpunit          # pruebas sin WordPress (firma, limpieza, reglas del
 python3 bin/i18n.py         # regenera la plantilla .pot y compila los .mo
 python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 ```
+
+## 1.7.0
+
+- Ajustes pensados para quien gestiona la tienda (no para desarrolladores): checklist de conexión, pasos numerados, interruptores y casillas en lugar de jerga (`webhook`, `secreto`, `lat/lng`).
+- Traducción al inglés completa de los textos nuevos (`languages/yologistico-en_US.po`).
 
 ## 1.6.0
 
