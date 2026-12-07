@@ -278,6 +278,9 @@ final class YL_Render {
 			.yl-warn{color:#8a2424;font-size:12px}
 			.yl-lock-notice{border:1px solid #8a2424;border-radius:6px;padding:10px;margin:0 0 12px;background:#fbeaea}
 			.yl-map-edit input.widefat{max-width:100%}
+			.yl-dispatch{border:1px solid #c3c4c7;border-radius:6px;padding:10px;background:#f6f7f7}
+			.yl-dispatch .button-primary{width:100%;text-align:center;justify-content:center}
+			.yl-box{margin:0 0 8px}
 		</style>';
 	}
 
