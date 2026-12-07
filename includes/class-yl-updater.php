@@ -2,10 +2,9 @@
 /**
  * Actualizaciones públicas sin pasar por la web de GitHub.
  *
- * 1) Lee update.json público (raw.githubusercontent.com …/update.json).
- * 2) Si falla, consulta la API pública de Releases.
- * WordPress descarga el ZIP e instala desde Plugins → Actualizaciones
- * (o en automático). El dueño de la tienda no entra a GitHub.
+ * Consulta update.json y la API de Releases, y se queda con la versión
+ * más nueva (el CDN de raw.githubusercontent.com a veces va atrasado).
+ * WordPress descarga el ZIP desde Plugins → Actualizaciones (o automático).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -20,12 +19,14 @@ final class YL_Updater {
 	/** ZIP estable de la última release pública (sin listar releases a mano). */
 	const DOWNLOAD_URL = 'https://github.com/giankocr/yologistico-woocommerce/releases/latest/download/yologistico-woocommerce.zip';
 
-	const RELEASES_API  = 'https://api.github.com/repos/giankocr/yologistico-woocommerce/releases/latest';
-	const DETAILS_URL   = 'https://yologistico.com';
-	const TRANSIENT     = 'yl_public_plugin_update';
-	/** 6 horas. */
-	const CACHE_TTL     = 21600;
-	const ASSET_PREFIX  = 'yologistico-woocommerce-';
+	const RELEASES_API = 'https://api.github.com/repos/giankocr/yologistico-woocommerce/releases/latest';
+	const DETAILS_URL  = 'https://yologistico.com';
+	const TRANSIENT    = 'yl_public_plugin_update';
+	/** Éxito: 1 hora (antes 6 h; un manifiesto viejo no debe pegarse tanto). */
+	const CACHE_TTL = 3600;
+	/** Fallo de red: 10 minutos — no fingir «al día» durante media jornada. */
+	const EMPTY_TTL    = 600;
+	const ASSET_PREFIX = 'yologistico-woocommerce-';
 
 	public static function init(): void {
 		add_filter( 'pre_set_site_transient_update_plugins', array( __CLASS__, 'inject_update' ) );
@@ -39,6 +40,9 @@ final class YL_Updater {
 	/** Olvida la última consulta a update.json / GitHub. */
 	public static function clear_cache(): void {
 		delete_transient( self::TRANSIENT );
+		if ( function_exists( 'delete_site_transient' ) ) {
+			delete_site_transient( self::TRANSIENT );
+		}
 	}
 
 	/**
@@ -90,18 +94,33 @@ final class YL_Updater {
 
 	/**
 	 * Inyecta la oferta en el transient de WordPress para que «Actualizar ahora» tenga ZIP.
+	 *
+	 * @param bool $force Si true, ignora caché y evita CDN viejo de update.json.
 	 */
-	public static function ensure_update_offered(): void {
+	public static function ensure_update_offered( bool $force = false ): void {
 		if ( ! function_exists( 'get_site_transient' ) || ! function_exists( 'set_site_transient' ) ) {
 			return;
+		}
+
+		if ( $force ) {
+			self::clear_cache();
 		}
 
 		$transient = get_site_transient( 'update_plugins' );
 		if ( ! is_object( $transient ) ) {
 			$transient = new stdClass();
 		}
-		$transient = self::inject_update( $transient );
+		$transient = self::inject_update( $transient, $force );
 		set_site_transient( 'update_plugins', $transient );
+	}
+
+	/**
+	 * Última release remota conocida (aunque no sea más nueva que la instalada).
+	 *
+	 * @return array{version:string,zip_url:string,details_url:string,changelog:string}|null
+	 */
+	public static function remote_release( bool $force = false ): ?array {
+		return self::latest_release( $force );
 	}
 
 	/**
@@ -109,8 +128,8 @@ final class YL_Updater {
 	 *
 	 * @return array{version:string,zip_url:string,details_url:string,changelog:string}|null
 	 */
-	public static function available(): ?array {
-		$release = self::latest_release();
+	public static function available( bool $force = false ): ?array {
+		$release = self::latest_release( $force );
 		if ( null === $release ) {
 			return null;
 		}
@@ -119,6 +138,24 @@ final class YL_Updater {
 		}
 
 		return $release;
+	}
+
+	/**
+	 * Elige la entrada con versión semver más alta.
+	 *
+	 * @param  array{version:string,zip_url:string,details_url:string,changelog:string}|null $a
+	 * @param  array{version:string,zip_url:string,details_url:string,changelog:string}|null $b
+	 * @return array{version:string,zip_url:string,details_url:string,changelog:string}|null
+	 */
+	public static function pick_newer( ?array $a, ?array $b ): ?array {
+		if ( null === $a ) {
+			return $b;
+		}
+		if ( null === $b ) {
+			return $a;
+		}
+
+		return version_compare( $a['version'], $b['version'], '>=' ) ? $a : $b;
 	}
 
 	/**
@@ -237,7 +274,7 @@ final class YL_Updater {
 	 * @param  object|null $transient
 	 * @return object|null
 	 */
-	public static function inject_update( $transient ) {
+	public static function inject_update( $transient, bool $force = false ) {
 		if ( ! is_object( $transient ) ) {
 			return $transient;
 		}
@@ -249,7 +286,7 @@ final class YL_Updater {
 			$transient->no_update = array();
 		}
 
-		$update = self::available();
+		$update = self::available( $force );
 		$plugin = plugin_basename( YOLOGISTICO_WC_FILE );
 
 		if ( null === $update ) {
@@ -350,24 +387,27 @@ final class YL_Updater {
 	/**
 	 * @return array{version:string,zip_url:string,details_url:string,changelog:string}|null
 	 */
-	private static function latest_release(): ?array {
-		$cached = get_transient( self::TRANSIENT );
-		if ( is_array( $cached ) ) {
-			if ( isset( $cached['empty'] ) && $cached['empty'] ) {
-				return null;
-			}
-			if ( isset( $cached['version'], $cached['zip_url'] ) ) {
-				return $cached;
+	private static function latest_release( bool $force = false ): ?array {
+		if ( ! $force ) {
+			$cached = get_transient( self::TRANSIENT );
+			if ( is_array( $cached ) ) {
+				if ( isset( $cached['empty'] ) && $cached['empty'] ) {
+					return null;
+				}
+				if ( isset( $cached['version'], $cached['zip_url'] ) ) {
+					return $cached;
+				}
 			}
 		}
 
-		$parsed = self::fetch_from_update_json();
-		if ( null === $parsed ) {
-			$parsed = self::fetch_from_github_api();
-		}
+		// Las dos fuentes: raw a veces tarda tras el merge; Releases ya tiene el ZIP.
+		$parsed = self::pick_newer(
+			self::fetch_from_update_json( $force ),
+			self::fetch_from_github_api()
+		);
 
 		if ( null === $parsed ) {
-			set_transient( self::TRANSIENT, array( 'empty' => true ), self::CACHE_TTL );
+			set_transient( self::TRANSIENT, array( 'empty' => true ), self::EMPTY_TTL );
 
 			return null;
 		}
@@ -378,8 +418,12 @@ final class YL_Updater {
 	}
 
 	/** @return array{version:string,zip_url:string,details_url:string,changelog:string}|null */
-	private static function fetch_from_update_json(): ?array {
-		$body = self::http_get_json( self::UPDATE_JSON_URL );
+	private static function fetch_from_update_json( bool $force = false ): ?array {
+		$url = self::UPDATE_JSON_URL;
+		if ( $force ) {
+			$url .= ( false === strpos( $url, '?' ) ? '?' : '&' ) . 'nocache=' . rawurlencode( (string) time() );
+		}
+		$body = self::http_get_json( $url );
 		if ( null === $body ) {
 			return null;
 		}

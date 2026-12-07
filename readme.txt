@@ -6,7 +6,7 @@ Tested up to: 6.7
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 9.4
-Stable tag: 1.7.10
+Stable tag: 1.7.11
 License: GPLv2 or later
 
 Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogistico, y permite marcar la ubicación exacta en el checkout.
@@ -31,6 +31,9 @@ Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogist
 4. En el panel de YoLogistico, marca «La tienda tiene el plugin de YoLogistico».
 
 == Changelog ==
+
+= 1.7.11 =
+* Detectar bien la última versión: cruza update.json con Releases y no borra la oferta al buscar.
 
 = 1.7.10 =
 * Nombre de marca unificado: YoLogistico (sin tilde), como en la identidad oficial.

@@ -54,6 +54,11 @@ Los archivos en `assets/img/` son copias del isotipo/logo oficiales de `brand/`
 (en el monorepo). Si la marca cambia, vuelve a copiarlos desde ahí; no se regeneran
 solo en este repo.
 
+## 1.7.11
+
+- El buscador de actualizaciones cruza `update.json` y la API de Releases (elige la más nueva).
+- Ya no se borra la oferta justo después de inyectarla; fallos de red no se confunden con «al día».
+
 ## 1.7.10
 
 - Nombre de marca unificado a **YoLogistico** (sin tilde), alineado con `brand/`.

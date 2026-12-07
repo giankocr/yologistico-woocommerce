@@ -102,6 +102,27 @@ final class UpdaterTest extends TestCase {
 		$this->assertSame( 'https://yologistico.com', $parsed['details_url'] );
 	}
 
+	public function test_pick_newer_elige_la_version_mas_alta(): void {
+		$old = array(
+			'version'     => '1.7.9',
+			'zip_url'     => 'https://example.test/1.7.9.zip',
+			'details_url' => 'https://yologistico.com',
+			'changelog'   => '',
+		);
+		$new = array(
+			'version'     => '1.7.10',
+			'zip_url'     => 'https://example.test/1.7.10.zip',
+			'details_url' => 'https://yologistico.com',
+			'changelog'   => '',
+		);
+
+		$this->assertSame( $new, YL_Updater::pick_newer( $old, $new ) );
+		$this->assertSame( $new, YL_Updater::pick_newer( $new, $old ) );
+		$this->assertSame( $new, YL_Updater::pick_newer( null, $new ) );
+		$this->assertSame( $old, YL_Updater::pick_newer( $old, null ) );
+		$this->assertNull( YL_Updater::pick_newer( null, null ) );
+	}
+
 	public function test_discard_new_php_error_limpia_aviso_nuevo(): void {
 		if ( ! function_exists( 'error_clear_last' ) ) {
 			$this->markTestSkipped( 'error_clear_last no disponible' );
