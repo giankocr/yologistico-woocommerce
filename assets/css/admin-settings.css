@@ -1,223 +1,99 @@
 /**
- * Pantalla WooCommerce → YoLogístico: pestañas, estado y guía.
+ * Solo WooCommerce → YoLogístico.
+ * Todo va bajo body.yl-yologistico-admin #yl-yologistico-settings
+ * para no tocar el resto del escritorio de WordPress.
  */
-.yl-settings {
-  max-width: 920px;
+
+/* Contenedor: el .wrap de WP ya da tipografía y márgenes. */
+body.yl-yologistico-admin #yl-yologistico-settings {
+	max-width: 960px;
 }
 
-.yl-settings__hero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin: 0 0 16px;
-  padding: 18px 20px;
-  background: #fff;
-  border: 1px solid #c3c4c7;
-  border-radius: 8px;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+/* Acciones bajo el título (botones nativos .button). */
+body.yl-yologistico-admin #yl-yologistico-settings .yl-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 12px 0 16px;
 }
 
-.yl-settings__hero h1 {
-  margin: 0 0 6px;
-  padding: 0;
-  font-size: 1.5rem;
-  line-height: 1.3;
+/* Lista del aviso de estado (clases notice de WP). */
+body.yl-yologistico-admin #yl-yologistico-settings .yl-status-list {
+	margin: 8px 0 0 1.25em;
+	list-style: disc;
 }
 
-.yl-settings__hero-lead {
-  margin: 0 0 10px;
-  max-width: 36rem;
-  color: #50575e;
-  font-size: 13px;
-  line-height: 1.55;
+body.yl-yologistico-admin #yl-yologistico-settings .yl-status-list li {
+	margin: 0 0 4px;
 }
 
-.yl-settings__hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+body.yl-yologistico-admin #yl-yologistico-settings .yl-status-ok {
+	color: #007017;
+	font-weight: 600;
 }
 
-.yl-settings__status {
-  min-width: 220px;
-  padding: 12px 14px;
-  border-radius: 6px;
-  border: 1px solid #c3c4c7;
-  background: #f6f7f7;
+body.yl-yologistico-admin #yl-yologistico-settings .yl-status-miss {
+	color: #b32d2e;
+	font-weight: 600;
 }
 
-.yl-settings__status.is-ready {
-  border-color: #00a32a;
-  background: #edfaef;
+/*
+ * Paneles de pestaña: el contenido vive debajo del nav-tab-wrapper nativo.
+ * Sin reinventar tipografía: solo contenedor blanco alineado al admin.
+ */
+body.yl-yologistico-admin #yl-yologistico-settings .yl-panel {
+	margin: 0 0 16px;
+	padding: 8px 16px 4px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-top: none;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 }
 
-.yl-settings__status.is-setup {
-  border-color: #dba617;
-  background: #fcf9e8;
+body.yl-yologistico-admin #yl-yologistico-settings .yl-panel[hidden] {
+	display: none !important;
 }
 
-.yl-settings__status-title {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #1d2327;
+body.yl-yologistico-admin #yl-yologistico-settings .yl-panel > h2 {
+	margin: 12px 0 8px;
+	padding: 0;
+	font-size: 1.3em;
 }
 
-.yl-settings__checklist {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+body.yl-yologistico-admin #yl-yologistico-settings .yl-panel > .description {
+	margin-top: 0;
+	max-width: 42rem;
 }
 
-.yl-settings__checklist li {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  margin: 0 0 6px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: #1d2327;
+/* Guía: pasos y enlaces sin estilos globales. */
+body.yl-yologistico-admin #yl-yologistico-settings .yl-steps {
+	max-width: 42rem;
+	margin: 0 0 1em 1.25em;
 }
 
-.yl-settings__checklist li:last-child {
-  margin-bottom: 0;
+body.yl-yologistico-admin #yl-yologistico-settings .yl-steps li {
+	margin: 0 0 0.5em;
 }
 
-.yl-settings__dot {
-  flex: 0 0 auto;
-  width: 8px;
-  height: 8px;
-  margin-top: 4px;
-  border-radius: 50%;
-  background: #dcdcde;
+body.yl-yologistico-admin #yl-yologistico-settings .yl-links {
+	margin: 0 0 1em;
+	padding: 0;
+	list-style: none;
+	max-width: 42rem;
 }
 
-.yl-settings__dot.is-ok {
-  background: #00a32a;
+body.yl-yologistico-admin #yl-yologistico-settings .yl-links li {
+	margin: 0 0 0.75em;
 }
 
-.yl-settings__dot.is-miss {
-  background: #d63638;
+body.yl-yologistico-admin #yl-yologistico-settings .yl-links .description {
+	display: block;
+	margin-top: 2px;
 }
 
-.yl-settings__tabs {
-  margin: 0 0 0;
-}
-
-.yl-settings__panel {
-  margin: 0 0 16px;
-  padding: 16px 18px 8px;
-  background: #fff;
-  border: 1px solid #c3c4c7;
-  border-top: 0;
-  border-radius: 0 0 8px 8px;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
-}
-
-.yl-settings__panel[hidden] {
-  display: none !important;
-}
-
-.yl-settings__panel h2 {
-  margin: 0 0 6px;
-  padding: 0;
-  font-size: 1.05rem;
-}
-
-.yl-settings__panel > p {
-  margin: 0 0 12px;
-  max-width: 40rem;
-  color: #50575e;
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.yl-settings__panel .form-table {
-  margin-top: 0;
-}
-
-.yl-settings__panel .form-table th {
-  width: 220px;
-  padding-left: 0;
-}
-
-.yl-settings__hint {
-  margin: 0 0 16px;
-  padding: 10px 12px;
-  border-left: 3px solid #2271b1;
-  background: #f0f6fc;
-  color: #1d2327;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.yl-settings__steps {
-  margin: 0 0 16px;
-  padding-left: 1.25rem;
-  max-width: 40rem;
-  color: #1d2327;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.yl-settings__steps li {
-  margin: 0 0 8px;
-}
-
-.yl-settings__link-list {
-  margin: 0 0 12px;
-  padding: 0;
-  list-style: none;
-}
-
-.yl-settings__link-list li {
-  margin: 0 0 10px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.yl-settings__link-list a {
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.yl-settings__link-list a:hover {
-  text-decoration: underline;
-}
-
-.yl-settings__link-list .description {
-  display: block;
-  margin-top: 2px;
-  color: #50575e;
-  font-weight: 400;
-}
-
-.yl-settings__actions {
-  margin: 0 0 16px;
-}
-
-.yl-settings__footer {
-  margin: 8px 0 0;
-  padding: 14px 16px;
-  background: #f6f7f7;
-  border: 1px solid #dcdcde;
-  border-radius: 6px;
-}
-
-.yl-settings__footer p {
-  margin: 0 0 8px;
-  font-size: 13px;
-  color: #50575e;
-}
-
-.yl-settings__footer p:last-child {
-  margin-bottom: 0;
-}
-
-.yl-settings__footer code {
-  font-size: 12px;
+body.yl-yologistico-admin #yl-yologistico-settings .yl-footer {
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid #dcdcde;
+	color: #646970;
 }

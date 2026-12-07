@@ -28,7 +28,7 @@
   }
 
   function init() {
-    var root = document.querySelector('.yl-settings');
+    var root = document.getElementById('yl-yologistico-settings');
     if (!root) {
       return;
     }
