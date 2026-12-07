@@ -401,6 +401,28 @@ final class YL_Settings {
 				</a>
 			</p>
 
+			<?php
+			$plugin_update = class_exists( 'YL_Updater' ) ? YL_Updater::available() : null;
+			if ( is_array( $plugin_update ) ) :
+				$update_url = self_admin_url( 'plugins.php' );
+				?>
+				<div class="notice notice-warning inline">
+					<p>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: 1: versión instalada, 2: versión nueva */
+								__( 'Hay una actualización del plugin: %1$s → %2$s. WordPress puede instalarla solo (Plugins → Actualizaciones) o al activar las auto-actualizaciones.', 'yologistico' ),
+								YOLOGISTICO_WC_VERSION,
+								$plugin_update['version']
+							)
+						);
+						?>
+						<a href="<?php echo esc_url( $update_url ); ?>"><?php esc_html_e( 'Ir a Plugins', 'yologistico' ); ?></a>
+					</p>
+				</div>
+			<?php endif; ?>
+
 			<?php if ( $ready ) : ?>
 				<div class="notice notice-success inline">
 					<p><strong><?php esc_html_e( 'Conexión lista', 'yologistico' ); ?></strong></p>
@@ -617,7 +639,7 @@ final class YL_Settings {
 
 				<section class="yl-panel" data-yl-panel="help" <?php echo 'help' === $active_tab ? '' : 'hidden'; ?>>
 					<h2><?php esc_html_e( 'Cómo instalar y conectar', 'yologistico' ); ?></h2>
-					<p class="description"><?php esc_html_e( 'Sigue estos pasos la primera vez. Si el plugin ya está activo, empieza en el paso 3.', 'yologistico' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Sigue estos pasos la primera vez. Si el plugin ya está activo, empieza en el paso 3. Las versiones nuevas se ofrecen en Plugins (y pueden instalarse solas) cuando publicamos una release en GitHub.', 'yologistico' ); ?></p>
 					<ol class="yl-steps">
 						<li><?php esc_html_e( 'Descarga el ZIP desde Releases (enlace abajo).', 'yologistico' ); ?></li>
 						<li><?php esc_html_e( 'En WordPress: Plugins → Añadir nuevo → Subir plugin → Activa «YoLogístico para WooCommerce».', 'yologistico' ); ?></li>
