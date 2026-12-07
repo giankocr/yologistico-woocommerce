@@ -21,103 +21,103 @@ msgstr "Send to YoLogístico"
 msgid "Este pedido ya tiene trabajo en YoLogístico."
 msgstr "This order already has a job in YoLogístico."
 
-#: includes/class-yl-admin-order.php:70
-msgid "Marcado. Si el webhook falló, YoLogístico lo reintentará con esta actualización."
-msgstr "Marked. If the webhook failed, YoLogístico will retry with this update."
+#: includes/class-yl-admin-order.php:71
+msgid "Marcado para la cola. Si no aparece en YoLogístico, pulsa Reenviar."
+msgstr "Marked for the queue. If it does not show up in YoLogístico, press Resend."
 
-#: includes/class-yl-admin-order.php:72
+#: includes/class-yl-admin-order.php:73
 msgid "Marcado el %s"
 msgstr "Marked on %s"
 
-#: includes/class-yl-admin-order.php:75
+#: includes/class-yl-admin-order.php:76
 msgid "El pedido llega solo a la cola de YoLogístico por webhook. Usa el botón solo si no apareció allí."
 msgstr "The order reaches the YoLogístico queue on its own via webhook. Use the button only if it did not show up there."
 
-#: includes/class-yl-admin-order.php:76
+#: includes/class-yl-admin-order.php:78
 msgid "Reenviar a YoLogístico"
 msgstr "Resend to YoLogístico"
 
-#: includes/class-yl-admin-order.php:79
+#: includes/class-yl-admin-order.php:82
 msgid "También se marca solo al pasar a: %s"
 msgstr "It is also marked automatically when moving to: %s"
 
-#: includes/class-yl-admin-order.php:90
+#: includes/class-yl-admin-order.php:94
 msgid "Cambios bloqueados"
 msgstr "Changes locked"
 
-#: includes/class-yl-admin-order.php:96
+#: includes/class-yl-admin-order.php:100
 msgid "Punto de entrega"
 msgstr "Delivery point"
 
-#: includes/class-yl-admin-order.php:100
+#: includes/class-yl-admin-order.php:104
 msgid "Si cambias el pin o los datos de envío del pedido y guardas, YoLogístico actualiza el trabajo (solo antes de salir en ruta)."
 msgstr "If you change the pin or shipping details and save, YoLogístico updates the job (only before it goes on the road)."
 
-#: includes/class-yl-admin-order.php:101 includes/class-yl-settings.php:674
+#: includes/class-yl-admin-order.php:105 includes/class-yl-settings.php:674
 msgid "Latitud"
 msgstr "Latitude"
 
-#: includes/class-yl-admin-order.php:103 includes/class-yl-settings.php:678
+#: includes/class-yl-admin-order.php:107 includes/class-yl-settings.php:678
 msgid "Longitud"
 msgstr "Longitude"
 
-#: includes/class-yl-admin-order.php:105
+#: includes/class-yl-admin-order.php:109
 msgid "Nota del pin"
 msgstr "Pin note"
 
-#: includes/class-yl-admin-order.php:106
+#: includes/class-yl-admin-order.php:110
 msgid "Ej. portón verde"
 msgstr "e.g. green gate"
 
-#: includes/class-yl-admin-order.php:114 includes/class-yl-admin-order.php:121
+#: includes/class-yl-admin-order.php:118 includes/class-yl-admin-order.php:125
 msgid "Ver en el mapa"
 msgstr "View on map"
 
-#: includes/class-yl-admin-order.php:116
+#: includes/class-yl-admin-order.php:120
 msgid "Sin punto de entrega marcado."
 msgstr "No delivery point marked."
 
-#: includes/class-yl-admin-order.php:127
+#: includes/class-yl-admin-order.php:131
 msgid "Cuando envíes el pedido, aquí aparecerá el avance de la recogida y la entrega."
 msgstr "When you send the order, pickup and delivery progress will appear here."
 
-#: includes/class-yl-admin-order.php:193
+#: includes/class-yl-admin-order.php:197
 msgid "Las coordenadas del punto de entrega no son válidas."
 msgstr "The delivery point coordinates are not valid."
 
-#: includes/class-yl-admin-order.php:203
+#: includes/class-yl-admin-order.php:207
 msgid "Punto de entrega actualizado. Al guardar el pedido, YoLogístico recibe el cambio si el envío aún no está en ruta."
 msgstr "Delivery point updated. When you save the order, YoLogístico receives the change if the shipment is not on the road yet."
 
-#: includes/class-yl-admin-order.php:316
+#: includes/class-yl-admin-order.php:320
 msgid "La entrega avanzó sin que se cerrara la recogida. YoLogístico lo está revisando."
 msgstr "The delivery moved forward before the pickup was closed. YoLogístico is reviewing it."
 
-#: includes/class-yl-admin-order.php:326
+#: includes/class-yl-admin-order.php:330
 msgid "Ver seguimiento"
 msgstr "View tracking"
 
-#: includes/class-yl-admin-order.php:337
+#: includes/class-yl-admin-order.php:341
 msgid "Sin programar todavía"
 msgstr "Not scheduled yet"
 
-#: includes/class-yl-admin-order.php:343
+#: includes/class-yl-admin-order.php:347
 msgid "Entre %1$s y %2$s"
 msgstr "Between %1$s and %2$s"
 
-#: includes/class-yl-admin-order.php:348
+#: includes/class-yl-admin-order.php:352
 msgid "Unidad: %s"
 msgstr "Unit: %s"
 
-#: includes/class-yl-admin-order.php:353
+#: includes/class-yl-admin-order.php:357
 msgid "Hecho: %s"
 msgstr "Done: %s"
 
-#: includes/class-yl-admin-order.php:357
+#: includes/class-yl-admin-order.php:361
 msgid "Con evidencia de entrega"
 msgstr "With proof of delivery"
 
-#: includes/class-yl-admin-order.php:365
+#: includes/class-yl-admin-order.php:369
 msgid "Motivo: %s"
 msgstr "Reason: %s"
 
@@ -233,25 +233,21 @@ msgstr "Track shipment"
 msgid "Sigue tu envío:"
 msgstr "Track your shipment:"
 
-#: includes/class-yl-dispatch.php:79
+#: includes/class-yl-dispatch.php:89
 msgid "No tienes permiso para enviar este pedido."
 msgstr "You don’t have permission to send this order."
 
-#: includes/class-yl-dispatch.php:86
+#: includes/class-yl-dispatch.php:96
 msgid "La solicitud no es válida."
 msgstr "The request is not valid."
 
-#: includes/class-yl-dispatch.php:91
+#: includes/class-yl-dispatch.php:101
 msgid "No encontramos ese pedido."
 msgstr "We couldn’t find that order."
 
-#: includes/class-yl-dispatch.php:97
+#: includes/class-yl-dispatch.php:107
 msgid "Pedido actualizado hacia YoLogístico. Si no estaba en la cola, debería aparecer en breve."
 msgstr "Order updated toward YoLogístico. If it was not in the queue, it should appear shortly."
-
-#: includes/class-yl-dispatch.php:102
-msgid "Este pedido ya estaba marcado hacia YoLogístico."
-msgstr "This order was already marked toward YoLogístico."
 
 #: includes/class-yl-locations.php:84
 msgid "Ubicación guardada"

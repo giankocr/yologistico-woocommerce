@@ -11,9 +11,10 @@ defined( 'ABSPATH' ) || exit;
 
 final class YL_Dispatch {
 
-	const META_FLAG = '_yologistico_dispatch';
-	const META_AT   = '_yologistico_dispatched_at';
-	const NONCE     = 'yologistico_dispatch_order';
+	const META_FLAG     = '_yologistico_dispatch';
+	const META_AT       = '_yologistico_dispatched_at';
+	const META_ATTEMPTS = '_yologistico_dispatch_attempts';
+	const NONCE         = 'yologistico_dispatch_order';
 
 	public static function init(): void {
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'maybe_auto_dispatch' ), 20, 4 );
@@ -27,19 +28,29 @@ final class YL_Dispatch {
 	}
 
 	/**
-	 * Marca el pedido para crear/actualizar el trabajo en YoLogístico.
-	 * El guardado dispara el webhook `order.updated` de WooCommerce.
+	 * Primera marca (p. ej. al pasar a un estado automático).
+	 * Si ya estaba marcado, no vuelve a guardar (evita spam de webhooks).
 	 */
 	public static function mark( WC_Order $order ): bool {
 		if ( self::is_marked( $order ) ) {
 			return false;
 		}
 
-		$order->update_meta_data( self::META_FLAG, 'yes' );
-		$order->update_meta_data( self::META_AT, gmdate( 'c' ) );
-		$order->save();
+		self::rematch( $order );
 
 		return true;
+	}
+
+	/**
+	 * Marca o reintenta: siempre actualiza fecha/intento y guarda el pedido
+	 * para que WooCommerce vuelva a emitir `order.updated`.
+	 */
+	public static function rematch( WC_Order $order ): void {
+		$attempts = (int) $order->get_meta( self::META_ATTEMPTS );
+		$order->update_meta_data( self::META_FLAG, 'yes' );
+		$order->update_meta_data( self::META_AT, gmdate( 'c' ) );
+		$order->update_meta_data( self::META_ATTEMPTS, (string) ( $attempts + 1 ) );
+		$order->save();
 	}
 
 	/**
@@ -90,17 +101,11 @@ final class YL_Dispatch {
 			wp_die( esc_html__( 'No encontramos ese pedido.', 'yologistico' ), 404 );
 		}
 
-		if ( self::mark( $order ) ) {
-			YL_Admin_Notices::add(
-				'success',
-				__( 'Pedido actualizado hacia YoLogístico. Si no estaba en la cola, debería aparecer en breve.', 'yologistico' )
-			);
-		} else {
-			YL_Admin_Notices::add(
-				'warning',
-				__( 'Este pedido ya estaba marcado hacia YoLogístico.', 'yologistico' )
-			);
-		}
+		self::rematch( $order );
+		YL_Admin_Notices::add(
+			'success',
+			__( 'Pedido actualizado hacia YoLogístico. Si no estaba en la cola, debería aparecer en breve.', 'yologistico' )
+		);
 
 		$redirect = $order->get_edit_order_url();
 		wp_safe_redirect( $redirect );

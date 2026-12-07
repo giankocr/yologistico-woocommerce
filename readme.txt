@@ -33,7 +33,8 @@ Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogís
 == Changelog ==
 
 = 1.7.9 =
-* Aclarar que los pedidos llegan solos a la cola de YoLogístico por webhook; «Enviar» y los estados automáticos son opcionales.
+* Aclarar que los pedidos llegan solos a la cola de YoLogístico por webhook; el botón es un reintento.
+* Si ya está marcado y el webhook falló, «Reenviar a YoLogístico» vuelve a disparar order.updated.
 
 = 1.7.8 =
 * Logo oficial de YoLogístico en ajustes y en la oferta de actualización.
