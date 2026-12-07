@@ -8,7 +8,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'HOUR_IN_SECONDS', 3600 );
 if ( ! defined( 'YOLOGISTICO_WC_VERSION' ) ) {
-	define( 'YOLOGISTICO_WC_VERSION', '1.7.2' );
+	define( 'YOLOGISTICO_WC_VERSION', '1.7.3' );
 }
 if ( ! defined( 'YOLOGISTICO_WC_FILE' ) ) {
 	define( 'YOLOGISTICO_WC_FILE', dirname( __DIR__ ) . '/yologistico.php' );
@@ -88,10 +88,19 @@ class WC_Order {
 	public $notes = array();
 	public $saved = 0;
 	public $user_id = 0;
+	public $status = 'processing';
 	public function get_meta( $key ) { return $this->meta[ $key ] ?? ''; }
 	public function update_meta_data( $key, $value ) { $this->meta[ $key ] = $value; }
 	public function delete_meta_data( $key ) { unset( $this->meta[ $key ] ); }
 	public function get_user_id() { return (int) $this->user_id; }
+	public function get_status() { return $this->status; }
+	public function update_status( $status, $note = '' ) {
+		$this->status = preg_replace( '/^wc-/', '', (string) $status );
+		if ( '' !== $note ) {
+			$this->notes[] = $note;
+		}
+		$this->save();
+	}
 	public function add_order_note( $note, $is_customer = false, $by_user = false ) { $this->notes[] = $note; }
 	public function save() { $this->saved++; }
 }

@@ -128,4 +128,56 @@ final class ShipmentEndpointTest extends TestCase {
 
 		$this->assertSame( 422, $result->status() );
 	}
+
+	public function test_al_entregar_marca_el_pedido_como_completado(): void {
+		$shipment                 = $this->shipment( 'delivered' );
+		$shipment['stage_label']  = 'Entregado';
+		$shipment['delivery']     = array(
+			'title'        => 'Entrega al comprador',
+			'status'       => 'delivered',
+			'status_label' => 'Entregado',
+		);
+
+		$result = $this->call( $this->request( array( 'schema_version' => 1, 'external_ref' => '501', 'shipment' => $shipment ) ) );
+		$order  = $GLOBALS['yl_orders'][501];
+
+		$this->assertInstanceOf( WP_REST_Response::class, $result );
+		$this->assertSame( 'completed', $result->data['order_status'] );
+		$this->assertSame( 'completed', $order->get_status() );
+		$this->assertSame( 'delivered', $order->meta['_yologistico_stage'] );
+		$this->assertContains( 'Pedido marcado como Completado: YoLogístico confirmó la entrega.', $order->notes );
+	}
+
+	public function test_si_ya_esta_completado_no_vuelve_a_cambiar_el_estado(): void {
+		$order         = $GLOBALS['yl_orders'][501];
+		$order->status = 'completed';
+
+		$shipment                = $this->shipment( 'delivered' );
+		$shipment['stage_label'] = 'Entregado';
+
+		$result = $this->call( $this->request( array( 'schema_version' => 1, 'external_ref' => '501', 'shipment' => $shipment ) ) );
+
+		$this->assertInstanceOf( WP_REST_Response::class, $result );
+		$this->assertArrayNotHasKey( 'order_status', $result->data );
+		$this->assertSame( 'completed', $order->get_status() );
+		$this->assertNotContains( 'Pedido marcado como Completado: YoLogístico confirmó la entrega.', $order->notes );
+	}
+
+	public function test_no_completa_si_el_pedido_esta_cancelado(): void {
+		$order         = $GLOBALS['yl_orders'][501];
+		$order->status = 'cancelled';
+
+		$shipment                = $this->shipment( 'delivered' );
+		$shipment['stage_label'] = 'Entregado';
+
+		$this->call( $this->request( array( 'schema_version' => 1, 'external_ref' => '501', 'shipment' => $shipment ) ) );
+
+		$this->assertSame( 'cancelled', $order->get_status() );
+	}
+
+	public function test_una_etapa_intermedia_no_completa_el_pedido(): void {
+		$this->call( $this->request( array( 'schema_version' => 1, 'external_ref' => '501', 'shipment' => $this->shipment( 'out_for_delivery' ) ) ) );
+
+		$this->assertSame( 'processing', $GLOBALS['yl_orders'][501]->get_status() );
+	}
 }
