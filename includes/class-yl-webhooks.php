@@ -57,7 +57,7 @@ final class YL_Webhooks {
 		if ( ! class_exists( 'WC_Webhook' ) || ! function_exists( 'wc_get_webhook' ) ) {
 			return array(
 				'ok'      => false,
-				'message' => __( 'WooCommerce no está listo para crear webhooks.', 'yologistico' ),
+				'message' => __( 'WooCommerce aún no está listo para crear la conexión automática.', 'yologistico' ),
 				'ids'     => self::stored_ids(),
 			);
 		}
@@ -68,7 +68,7 @@ final class YL_Webhooks {
 		if ( '' === $url || '' === $secret ) {
 			return array(
 				'ok'      => false,
-				'message' => __( 'Faltan la URL del webhook o el secreto del panel.', 'yologistico' ),
+				'message' => __( 'Faltan la dirección de conexión o la clave de seguridad del panel.', 'yologistico' ),
 				'ids'     => self::stored_ids(),
 			);
 		}
@@ -76,7 +76,7 @@ final class YL_Webhooks {
 		if ( ! preg_match( '#^https://#i', $url ) ) {
 			return array(
 				'ok'      => false,
-				'message' => __( 'La URL del webhook debe empezar con https://', 'yologistico' ),
+				'message' => __( 'La dirección de conexión debe empezar por https://', 'yologistico' ),
 				'ids'     => self::stored_ids(),
 			);
 		}
@@ -123,18 +123,26 @@ final class YL_Webhooks {
 
 		return array(
 			'ok'      => true,
-			'message' => __( 'Webhooks de YoLogístico creados o actualizados automáticamente.', 'yologistico' ),
+			'message' => __( 'Conexión automática lista: los pedidos se avisarán solos a YoLogístico.', 'yologistico' ),
 			'ids'     => $ids,
 		);
 	}
 
-	/** Estado legible para la pantalla de ajustes. */
+	/** Estado legible para la pantalla de ajustes (sin jerga técnica). */
 	public static function status_summary(): string {
 		$ids = self::stored_ids();
 		if ( array() === $ids ) {
-			return __( 'Aún no se han creado. Guarda el ID, la URL y el secreto del panel.', 'yologistico' );
+			return __( 'Avisos automáticos: aún no. Guarda el código, la dirección y la clave del panel.', 'yologistico' );
 		}
 
+		$labels = array(
+			'order.created' => __( 'Pedido nuevo', 'yologistico' ),
+			'order.updated' => __( 'Pedido actualizado', 'yologistico' ),
+			'order.deleted' => __( 'Pedido eliminado', 'yologistico' ),
+		);
+
+		$ready = 0;
+		$total = count( self::topics() );
 		$parts = array();
 		foreach ( self::topics() as $topic ) {
 			$id = $ids[ $topic ] ?? 0;
@@ -143,11 +151,21 @@ final class YL_Webhooks {
 				$wh = wc_get_webhook( $id );
 				$ok = $wh instanceof WC_Webhook && 'active' === $wh->get_status();
 			}
-			/* Sin emoji: algunos paneles rompen la codificación (se ve «��»). */
-			$parts[] = $topic . ( $ok ? ' (ok)' : ' (falta)' );
+			if ( $ok ) {
+				++$ready;
+			}
+			$label   = $labels[ $topic ] ?? $topic;
+			$parts[] = $label . ( $ok ? ': ' . __( 'activo', 'yologistico' ) : ': ' . __( 'pendiente', 'yologistico' ) );
 		}
 
-		return implode( ', ', $parts );
+		$head = sprintf(
+			/* translators: 1: avisos listos, 2: total */
+			__( 'Avisos automáticos: %1$d de %2$d listos', 'yologistico' ),
+			$ready,
+			$total
+		);
+
+		return $head . ' — ' . implode( '; ', $parts );
 	}
 
 	/** Desactiva (no borra) los webhooks al desactivar el plugin. */

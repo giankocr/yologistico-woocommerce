@@ -1,5 +1,5 @@
 /**
- * Pestañas de WooCommerce → YoLogístico.
+ * Pestañas y ayudas de WooCommerce → YoLogístico.
  * Los paneles viven en el mismo formulario: al guardar se envía todo.
  */
 (function () {
@@ -27,6 +27,23 @@
     }
   }
 
+  function bindSecretToggle(root) {
+    var btn = root.querySelector('[data-yl-toggle-secret]');
+    var input = root.querySelector('#yl-secret');
+    if (!btn || !input) {
+      return;
+    }
+    var showLabel = (window.ylSettingsL10n && window.ylSettingsL10n.show) || 'Mostrar';
+    var hideLabel = (window.ylSettingsL10n && window.ylSettingsL10n.hide) || 'Ocultar';
+
+    btn.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? hideLabel : showLabel;
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    });
+  }
+
   function init() {
     var root = document.getElementById('yl-yologistico-settings');
     if (!root) {
@@ -47,6 +64,8 @@
         activate(tab.getAttribute('data-yl-tab'), tabs, panels);
       });
     });
+
+    bindSecretToggle(root);
   }
 
   if (document.readyState === 'loading') {

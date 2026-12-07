@@ -6,7 +6,7 @@ Tested up to: 6.7
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 9.4
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 
 Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogístico, y permite marcar la ubicación exacta en el checkout.
@@ -31,6 +31,13 @@ Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogís
 4. En el panel de YoLogístico, marca «La tienda tiene el plugin de YoLogístico».
 
 == Changelog ==
+
+= 1.7.0 =
+* Pantalla de ajustes más clara para quien no es técnico: checklist, pasos numerados y lenguaje sencillo.
+* Traducción al inglés actualizada (languages/yologistico-en_US).
+
+= 1.6.0 =
+* Actualizaciones desde GitHub Releases.
 
 = 1.4.0 =
 * Crear solos los 3 webhooks de WooCommerce al guardar ID, URL y secreto del panel.

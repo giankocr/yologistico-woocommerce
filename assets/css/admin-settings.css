@@ -1,98 +1,642 @@
 /**
  * Solo WooCommerce → YoLogístico.
  * Todo bajo #yl-yologistico-settings: no tocar barra superior ni menú lateral.
+ * Azul de marca #2563EB; tipografía y botones nativos de WP.
  */
 
-/* Contenedor: el .wrap de WP ya da tipografía y márgenes. */
 #yl-yologistico-settings {
-	max-width: 960px;
+	--yl-blue: #2563eb;
+	--yl-blue-deep: #1d4ed8;
+	--yl-ink: #0f172a;
+	--yl-muted: #475569;
+	--yl-line: #e2e8f0;
+	--yl-ok: #15803d;
+	--yl-ok-bg: #ecfdf3;
+	--yl-warn: #b45309;
+	--yl-warn-bg: #fffbeb;
+	--yl-miss: #b91c1c;
+	--yl-miss-bg: #fef2f2;
+	--yl-card: #ffffff;
+	--yl-soft: #f8fafc;
+	max-width: 880px;
+	color: var(--yl-ink);
 }
 
-/* Acciones bajo el título (botones nativos .button). */
-#yl-yologistico-settings .yl-actions {
+/* —— Cabecera —— */
+#yl-yologistico-settings .yl-hero {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px 24px;
+	margin: 8px 0 20px;
+	padding: 20px 22px;
+	background:
+		linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(37, 99, 235, 0.02) 48%, #fff 100%),
+		var(--yl-card);
+	border: 1px solid var(--yl-line);
+	border-radius: 12px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+#yl-yologistico-settings .yl-hero__eyebrow {
+	margin: 0 0 4px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--yl-blue);
+}
+
+#yl-yologistico-settings .yl-hero__title {
+	margin: 0 0 8px;
+	padding: 0;
+	font-size: 1.65em;
+	font-weight: 700;
+	line-height: 1.25;
+	color: var(--yl-ink);
+}
+
+#yl-yologistico-settings .yl-hero__lead {
+	margin: 0;
+	max-width: 36rem;
+	font-size: 14px;
+	line-height: 1.55;
+	color: var(--yl-muted);
+}
+
+#yl-yologistico-settings .yl-hero__actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
-	margin: 12px 0 16px;
+	align-items: center;
 }
 
-/* Lista del aviso de estado (clases notice de WP). */
-#yl-yologistico-settings .yl-status-list {
-	margin: 8px 0 0 1.25em;
-	list-style: disc;
+#yl-yologistico-settings .yl-btn-panel {
+	background: var(--yl-blue) !important;
+	border-color: var(--yl-blue-deep) !important;
 }
 
-#yl-yologistico-settings .yl-status-list li {
-	margin: 0 0 4px;
+#yl-yologistico-settings .yl-btn-panel:hover,
+#yl-yologistico-settings .yl-btn-panel:focus {
+	background: var(--yl-blue-deep) !important;
+	border-color: #1e40af !important;
 }
 
-#yl-yologistico-settings .yl-status-ok {
-	color: #007017;
-	font-weight: 600;
-}
-
-#yl-yologistico-settings .yl-status-miss {
-	color: #b32d2e;
-	font-weight: 600;
-}
-
-/*
- * Paneles de pestaña: el contenido vive debajo del nav-tab-wrapper nativo.
- * Sin reinventar tipografía: solo contenedor blanco alineado al admin.
- */
-#yl-yologistico-settings .yl-panel {
+/* —— Avisos —— */
+#yl-yologistico-settings .yl-callout {
 	margin: 0 0 16px;
-	padding: 8px 16px 4px;
+	padding: 12px 16px;
+	border: 1px solid var(--yl-line);
+	border-radius: 10px;
+	background: var(--yl-soft);
+}
+
+#yl-yologistico-settings .yl-callout p {
+	margin: 0;
+	line-height: 1.5;
+}
+
+#yl-yologistico-settings .yl-callout--warn {
+	border-color: #fcd34d;
+	background: var(--yl-warn-bg);
+	color: #78350f;
+}
+
+/* —— Estado de conexión —— */
+#yl-yologistico-settings .yl-status {
+	margin: 0 0 18px;
+	padding: 18px 20px;
+	border-radius: 12px;
+	border: 1px solid var(--yl-line);
+	background: var(--yl-card);
+}
+
+#yl-yologistico-settings .yl-status--ready {
+	border-color: #86efac;
+	background: linear-gradient(180deg, var(--yl-ok-bg) 0%, #fff 70%);
+}
+
+#yl-yologistico-settings .yl-status--setup {
+	border-color: #fcd34d;
+	background: linear-gradient(180deg, var(--yl-warn-bg) 0%, #fff 70%);
+}
+
+#yl-yologistico-settings .yl-status__head {
+	display: flex;
+	gap: 14px;
+	align-items: flex-start;
+	margin-bottom: 14px;
+}
+
+#yl-yologistico-settings .yl-status__icon {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 999px;
+	background: var(--yl-ok);
+	color: #fff;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+#yl-yologistico-settings .yl-status__icon--setup {
+	background: var(--yl-warn);
+	font-size: 14px;
+}
+
+#yl-yologistico-settings .yl-status__title {
+	margin: 0 0 4px;
+	padding: 0;
+	font-size: 1.15em;
+	font-weight: 700;
+	color: var(--yl-ink);
+}
+
+#yl-yologistico-settings .yl-status__text {
+	margin: 0;
+	max-width: 40rem;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--yl-muted);
+}
+
+#yl-yologistico-settings .yl-checklist {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#yl-yologistico-settings .yl-checklist__item {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
 	background: #fff;
-	border: 1px solid #c3c4c7;
+	border: 1px solid var(--yl-line);
+	border-radius: 999px;
+}
+
+#yl-yologistico-settings .yl-checklist__item--wide {
+	flex: 1 1 100%;
+	border-radius: 10px;
+	background: var(--yl-soft);
+}
+
+#yl-yologistico-settings .yl-checklist__label {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--yl-ink);
+}
+
+#yl-yologistico-settings .yl-checklist__label--muted {
+	font-weight: 400;
+	color: var(--yl-muted);
+	line-height: 1.45;
+}
+
+#yl-yologistico-settings .yl-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+}
+
+#yl-yologistico-settings .yl-badge--ok {
+	background: var(--yl-ok-bg);
+	color: var(--yl-ok);
+}
+
+#yl-yologistico-settings .yl-badge--miss {
+	background: var(--yl-miss-bg);
+	color: var(--yl-miss);
+}
+
+/* —— Pestañas —— */
+#yl-yologistico-settings .yl-tabs.nav-tab-wrapper {
+	margin: 0;
+	padding: 0;
+	border-bottom: 1px solid var(--yl-line);
+}
+
+#yl-yologistico-settings .yl-tabs .nav-tab {
+	margin-left: 0;
+	margin-right: 4px;
+	padding: 10px 14px;
+	border-radius: 8px 8px 0 0;
+	font-weight: 600;
+}
+
+#yl-yologistico-settings .yl-tabs .nav-tab-active {
+	border-bottom-color: #fff;
+	color: var(--yl-blue);
+}
+
+/* —— Paneles —— */
+#yl-yologistico-settings .yl-panel {
+	margin: 0 0 8px;
+	padding: 20px 22px 8px;
+	background: var(--yl-card);
+	border: 1px solid var(--yl-line);
 	border-top: none;
-	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	border-radius: 0 0 12px 12px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 #yl-yologistico-settings .yl-panel[hidden] {
 	display: none !important;
 }
 
-#yl-yologistico-settings .yl-panel > h2 {
-	margin: 12px 0 8px;
+#yl-yologistico-settings .yl-panel__intro {
+	margin: 0 0 18px;
+	max-width: 40rem;
+}
+
+#yl-yologistico-settings .yl-panel__intro h2 {
+	margin: 0 0 6px;
 	padding: 0;
-	font-size: 1.3em;
+	font-size: 1.25em;
+	font-weight: 700;
+	color: var(--yl-ink);
 }
 
-#yl-yologistico-settings .yl-panel > .description {
-	margin-top: 0;
-	max-width: 42rem;
+#yl-yologistico-settings .yl-panel__intro p {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.55;
+	color: var(--yl-muted);
 }
 
-/* Guía: pasos y enlaces sin estilos globales. */
-#yl-yologistico-settings .yl-steps {
-	max-width: 42rem;
-	margin: 0 0 1em 1.25em;
+/* —— Campos —— */
+#yl-yologistico-settings .yl-fields {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	margin-bottom: 12px;
 }
 
-#yl-yologistico-settings .yl-steps li {
-	margin: 0 0 0.5em;
+#yl-yologistico-settings .yl-field {
+	padding: 14px 16px;
+	background: var(--yl-soft);
+	border: 1px solid var(--yl-line);
+	border-radius: 10px;
 }
 
-#yl-yologistico-settings .yl-links {
-	margin: 0 0 1em;
+#yl-yologistico-settings .yl-field--info {
+	background: #eff6ff;
+	border-color: #bfdbfe;
+}
+
+#yl-yologistico-settings .yl-field--split {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 14px;
+	background: transparent;
+	border: none;
+	padding: 0;
+}
+
+#yl-yologistico-settings .yl-field--split > div {
+	padding: 14px 16px;
+	background: var(--yl-soft);
+	border: 1px solid var(--yl-line);
+	border-radius: 10px;
+}
+
+@media (max-width: 782px) {
+	#yl-yologistico-settings .yl-field--split {
+		grid-template-columns: 1fr;
+	}
+}
+
+#yl-yologistico-settings .yl-field__label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 4px;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--yl-ink);
+}
+
+#yl-yologistico-settings .yl-field__step {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 999px;
+	background: var(--yl-blue);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+#yl-yologistico-settings .yl-field__hint {
+	margin: 0 0 10px;
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--yl-muted);
+}
+
+#yl-yologistico-settings .yl-text-ok {
+	color: var(--yl-ok);
+}
+
+#yl-yologistico-settings .yl-input {
+	max-width: 100%;
+}
+
+#yl-yologistico-settings .yl-input-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+#yl-yologistico-settings .yl-input-row .yl-input {
+	flex: 1 1 220px;
+}
+
+/* —— Interruptor —— */
+#yl-yologistico-settings .yl-switch {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	cursor: pointer;
+}
+
+#yl-yologistico-settings .yl-switch input[type="checkbox"] {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+}
+
+#yl-yologistico-settings .yl-switch__ui {
+	flex: 0 0 auto;
+	position: relative;
+	width: 40px;
+	height: 24px;
+	margin-top: 2px;
+	border-radius: 999px;
+	background: #cbd5e1;
+	transition: background 0.15s ease;
+}
+
+#yl-yologistico-settings .yl-switch__ui::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+	transition: transform 0.15s ease;
+}
+
+#yl-yologistico-settings .yl-switch input:checked + .yl-switch__ui {
+	background: var(--yl-blue);
+}
+
+#yl-yologistico-settings .yl-switch input:checked + .yl-switch__ui::after {
+	transform: translateX(16px);
+}
+
+#yl-yologistico-settings .yl-switch input:focus-visible + .yl-switch__ui {
+	outline: 2px solid var(--yl-blue);
+	outline-offset: 2px;
+}
+
+#yl-yologistico-settings .yl-switch__label {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--yl-muted);
+}
+
+#yl-yologistico-settings .yl-switch__label strong {
+	font-size: 14px;
+	color: var(--yl-ink);
+}
+
+/* —— Opciones de envío —— */
+#yl-yologistico-settings .yl-choice-block {
+	margin-bottom: 16px;
+}
+
+#yl-yologistico-settings .yl-choice-block__title {
+	margin: 0 0 4px;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+#yl-yologistico-settings .yl-choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: 8px;
+	margin: 12px 0 0;
 	padding: 0;
 	list-style: none;
-	max-width: 42rem;
 }
 
-#yl-yologistico-settings .yl-links li {
-	margin: 0 0 0.75em;
+#yl-yologistico-settings .yl-choice {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	background: var(--yl-soft);
+	border: 1px solid var(--yl-line);
+	border-radius: 10px;
+	cursor: pointer;
+	transition: border-color 0.12s ease, background 0.12s ease;
 }
 
-#yl-yologistico-settings .yl-links .description {
+#yl-yologistico-settings .yl-choice:hover {
+	border-color: #93c5fd;
+}
+
+#yl-yologistico-settings .yl-choice:has(input:checked) {
+	border-color: var(--yl-blue);
+	background: #eff6ff;
+}
+
+#yl-yologistico-settings .yl-choice input {
+	margin: 3px 0 0;
+}
+
+#yl-yologistico-settings .yl-choice__name {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--yl-ink);
+}
+
+/* —— Guía —— */
+#yl-yologistico-settings .yl-guide {
+	margin: 0 0 20px;
+	padding: 0;
+	list-style: none;
+	counter-reset: none;
+}
+
+#yl-yologistico-settings .yl-guide__step {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	margin: 0 0 10px;
+	padding: 14px 16px;
+	background: var(--yl-soft);
+	border: 1px solid var(--yl-line);
+	border-radius: 10px;
+}
+
+#yl-yologistico-settings .yl-guide__num {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 999px;
+	background: var(--yl-blue);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+#yl-yologistico-settings .yl-guide__step strong {
 	display: block;
-	margin-top: 2px;
+	margin-bottom: 2px;
+	font-size: 14px;
+	color: var(--yl-ink);
+}
+
+#yl-yologistico-settings .yl-guide__step p {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--yl-muted);
+}
+
+#yl-yologistico-settings .yl-link-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 10px;
+	margin: 0 0 18px;
+}
+
+#yl-yologistico-settings .yl-link-card {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 14px 16px;
+	background: #fff;
+	border: 1px solid var(--yl-line);
+	border-radius: 10px;
+	text-decoration: none;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+	transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+#yl-yologistico-settings .yl-link-card:hover,
+#yl-yologistico-settings .yl-link-card:focus {
+	border-color: var(--yl-blue);
+	box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+	outline: none;
+}
+
+#yl-yologistico-settings .yl-link-card strong {
+	font-size: 14px;
+	color: var(--yl-blue);
+}
+
+#yl-yologistico-settings .yl-link-card span {
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--yl-muted);
+}
+
+#yl-yologistico-settings .yl-advanced {
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	background: var(--yl-soft);
+	border: 1px dashed #cbd5e1;
+	border-radius: 10px;
+}
+
+#yl-yologistico-settings .yl-advanced summary {
+	cursor: pointer;
+	font-weight: 600;
+	color: var(--yl-muted);
+}
+
+#yl-yologistico-settings .yl-advanced__body {
+	margin-top: 10px;
+}
+
+#yl-yologistico-settings .yl-advanced__body p {
+	margin: 0 0 8px;
+	font-size: 13px;
+	color: var(--yl-muted);
+	word-break: break-all;
+}
+
+#yl-yologistico-settings .yl-advanced__body code {
+	display: inline-block;
+	margin-top: 4px;
+	padding: 2px 6px;
+	background: #fff;
+	border: 1px solid var(--yl-line);
+	border-radius: 4px;
+}
+
+/* —— Guardar / pie —— */
+#yl-yologistico-settings .yl-submit {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin: 4px 0 12px;
+	padding: 4px 4px 0;
+}
+
+#yl-yologistico-settings .yl-submit__hint {
+	font-size: 12px;
+	color: var(--yl-muted);
 }
 
 #yl-yologistico-settings .yl-footer {
-	margin-top: 8px;
-	padding-top: 8px;
-	border-top: 1px solid #dcdcde;
-	color: #646970;
+	margin-top: 4px;
+	padding-top: 12px;
+	border-top: 1px solid var(--yl-line);
+	font-size: 12px;
+	color: var(--yl-muted);
+}
+
+#yl-yologistico-settings .yl-footer a {
+	text-decoration: none;
+}
+
+#yl-yologistico-settings .yl-footer a:hover {
+	text-decoration: underline;
+}
+
+#yl-yologistico-settings .yl-footer span[aria-hidden="true"] {
+	margin: 0 6px;
+	opacity: 0.5;
 }
