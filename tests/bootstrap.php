@@ -6,6 +6,13 @@
 
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'MINUTE_IN_SECONDS', 60 );
+define( 'HOUR_IN_SECONDS', 3600 );
+if ( ! defined( 'YOLOGISTICO_WC_VERSION' ) ) {
+	define( 'YOLOGISTICO_WC_VERSION', '1.6.0' );
+}
+if ( ! defined( 'YOLOGISTICO_WC_FILE' ) ) {
+	define( 'YOLOGISTICO_WC_FILE', dirname( __DIR__ ) . '/yologistico.php' );
+}
 
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -23,6 +30,12 @@ function absint( $v ) { return abs( (int) $v ); }
 function get_option( $key, $default = false ) { return $GLOBALS['yl_options'][ $key ] ?? $default; }
 function get_transient( $key ) { return $GLOBALS['yl_transients'][ $key ] ?? false; }
 function set_transient( $key, $value, $ttl ) { $GLOBALS['yl_transients'][ $key ] = $value; return true; }
+function delete_transient( $key ) { unset( $GLOBALS['yl_transients'][ $key ] ); return true; }
+function plugin_basename( $file ) {
+	$file = str_replace( '\\', '/', (string) $file );
+	return basename( dirname( $file ) ) . '/' . basename( $file );
+}
+function is_wp_error( $thing ) { return $thing instanceof WP_Error; }
 function wc_get_order( $id ) { return $GLOBALS['yl_orders'][ $id ] ?? false; }
 function wp_date( $format, $ts, $tz = null ) { return ( new DateTimeImmutable( '@' . $ts ) )->setTimezone( $tz ?? new DateTimeZone( 'UTC' ) )->format( $format ); }
 function add_action() {}
@@ -107,3 +120,4 @@ require __DIR__ . '/../includes/class-yl-locations.php';
 require __DIR__ . '/../includes/class-yl-settings.php';
 require __DIR__ . '/../includes/class-yl-webhooks.php';
 require __DIR__ . '/../includes/class-yl-rest.php';
+require __DIR__ . '/../includes/class-yl-updater.php';
