@@ -6,7 +6,7 @@ Tested up to: 6.7
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 9.4
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 
 Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogístico, y permite marcar la ubicación exacta en el checkout.
@@ -14,7 +14,9 @@ Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogís
 == Description ==
 
 * Caja «YoLogístico» en el pedido (compatible con HPOS): tarjetas de Recogida y Entrega con estado, fecha, ventana, unidad y los pasos que tu empresa de logística decidió compartir.
+* Crea solo los webhooks de pedido (creado / actualizado / eliminado) al guardar la conexión del panel.
 * El gestor decide cuándo crear el envío: botón «Enviar a YoLogístico» o estados automáticos configurables (por defecto solo manual).
+* Al desinstalar limpia opciones, webhooks del plugin y transients.
 * Edición del punto de entrega desde el pedido mientras no esté en ruta; si ya salió, avisa que hay que contactar al centro de control.
 * Botón «Seguir mi envío» para el comprador en Mi cuenta y en los correos (solo enlaces de dominios permitidos).
 * Mapa OpenStreetMap en el checkout (clásico, bloques y shortcode) para enviar latitud/longitud a YoLogístico. El cliente puede guardar varias ubicaciones y cambiarlas por pedido.
@@ -29,6 +31,10 @@ Muestra en cada pedido el avance de la recogida y la entrega hechas por YoLogís
 4. En el panel de YoLogístico, marca «La tienda tiene el plugin de YoLogístico».
 
 == Changelog ==
+
+= 1.4.0 =
+* Crear solos los 3 webhooks de WooCommerce al guardar ID, URL y secreto del panel.
+* Al desinstalar: borrar opciones, webhooks del plugin y transients; al desactivar, pausar webhooks.
 
 = 1.3.1 =
 * Evitar que JWT/Wordfence bloqueen el endpoint de avance con 401 antes de comprobar la firma.
