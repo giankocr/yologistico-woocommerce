@@ -1,6 +1,6 @@
 <?php
 /**
- * Crea y mantiene los 3 webhooks nativos de WooCommerce hacia YoLogístico.
+ * Crea y mantiene los 3 webhooks nativos de WooCommerce hacia YoLogistico.
  *
  * El gestor solo pega ID, URL y secreto del panel; el plugin registra
  * order.created / order.updated / order.deleted sin pasos manuales en
@@ -88,9 +88,9 @@ final class YL_Webhooks {
 
 		$ids     = self::stored_ids();
 		$labels  = array(
-			'order.created' => __( 'YoLogístico · Pedido creado', 'yologistico' ),
-			'order.updated' => __( 'YoLogístico · Pedido actualizado', 'yologistico' ),
-			'order.deleted' => __( 'YoLogístico · Pedido eliminado', 'yologistico' ),
+			'order.created' => __( 'YoLogistico · Pedido creado', 'yologistico' ),
+			'order.updated' => __( 'YoLogistico · Pedido actualizado', 'yologistico' ),
+			'order.deleted' => __( 'YoLogistico · Pedido eliminado', 'yologistico' ),
 		);
 
 		foreach ( self::topics() as $topic ) {
@@ -123,7 +123,7 @@ final class YL_Webhooks {
 
 		return array(
 			'ok'      => true,
-			'message' => __( 'Conexión automática lista: los pedidos se avisarán solos a YoLogístico.', 'yologistico' ),
+			'message' => __( 'Conexión automática lista: los pedidos se avisarán solos a YoLogistico.', 'yologistico' ),
 			'ids'     => $ids,
 		);
 	}

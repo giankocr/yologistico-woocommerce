@@ -1,6 +1,6 @@
 <?php
 /**
- * Limpia el envío que manda YoLogístico ANTES de guardarlo en el pedido.
+ * Limpia el envío que manda YoLogistico ANTES de guardarlo en el pedido.
  *
  * Lista blanca de claves, tipos forzados, textos sin HTML y con tope de largo, listas
  * acotadas. Aunque el mensaje venga firmado, el pedido solo guarda lo que este plugin sabe
@@ -31,7 +31,7 @@ final class YL_Snapshot {
 
 	const STATUSES = array( 'pending', 'assigned', 'in_transit', 'delivered', 'failed', 'cancelled' );
 
-	/** Etapas en las que la tienda ya no puede mandar cambios a YoLogístico. */
+	/** Etapas en las que la tienda ya no puede mandar cambios a YoLogistico. */
 	const LOCKED_STAGES = array(
 		'out_for_delivery',
 		'delivered',

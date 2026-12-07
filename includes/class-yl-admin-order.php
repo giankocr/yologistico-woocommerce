@@ -1,11 +1,11 @@
 <?php
 /**
- * Caja «YoLogístico» en la pantalla del pedido (HPOS y modo clásico).
+ * Caja «YoLogistico» en la pantalla del pedido (HPOS y modo clásico).
  *
  * - Muestra el avance (recogida / entrega) y el pin de entrega.
  * - Permite editar el pin (y avisa sobre datos del comprador) solo mientras la
  *   entrega no está en ruta. Al guardar el pedido, Woo dispara order.updated y
- *   YoLogístico refresca el trabajo.
+ *   YoLogistico refresca el trabajo.
  * - Si ya está en ruta o más avanzado: mensaje fijo — hay que hablar con el
  *   centro de control.
  */
@@ -34,7 +34,7 @@ final class YL_Admin_Order {
 			$screen = wc_get_page_screen_id( 'shop-order' );
 		}
 
-		add_meta_box( 'yologistico-shipment', __( 'YoLogístico', 'yologistico' ), array( __CLASS__, 'render' ), $screen, 'side', 'high' );
+		add_meta_box( 'yologistico-shipment', __( 'YoLogistico', 'yologistico' ), array( __CLASS__, 'render' ), $screen, 'side', 'high' );
 	}
 
 	/** @param array<string,mixed>|null $snapshot */
@@ -62,20 +62,20 @@ final class YL_Admin_Order {
 		$marked   = YL_Dispatch::is_marked( $order );
 
 		echo '<div class="yl-dispatch" style="margin:0 0 12px">';
-		echo '<p style="margin:0 0 8px"><strong>' . esc_html__( 'Envío a YoLogístico', 'yologistico' ) . '</strong></p>';
+		echo '<p style="margin:0 0 8px"><strong>' . esc_html__( 'Envío a YoLogistico', 'yologistico' ) . '</strong></p>';
 		if ( is_array( $snapshot ) && ! empty( $snapshot['stage'] ) ) {
-			echo '<p class="yl-muted" style="margin:0">' . esc_html__( 'Este pedido ya tiene trabajo en YoLogístico.', 'yologistico' ) . '</p>';
+			echo '<p class="yl-muted" style="margin:0">' . esc_html__( 'Este pedido ya tiene trabajo en YoLogistico.', 'yologistico' ) . '</p>';
 		} else {
 			if ( $marked ) {
 				$at = (string) $order->get_meta( YL_Dispatch::META_AT );
-				echo '<p class="yl-muted" style="margin:0 0 6px">' . esc_html__( 'Marcado para la cola. Si no aparece en YoLogístico, pulsa Reenviar.', 'yologistico' ) . '</p>';
+				echo '<p class="yl-muted" style="margin:0 0 6px">' . esc_html__( 'Marcado para la cola. Si no aparece en YoLogistico, pulsa Reenviar.', 'yologistico' ) . '</p>';
 				if ( '' !== $at ) {
 					echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html( sprintf( /* translators: %s: ISO datetime */ __( 'Marcado el %s', 'yologistico' ), $at ) ) . '</p>';
 				}
 			} else {
-				echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html__( 'El pedido llega solo a la cola de YoLogístico por webhook. Usa el botón solo si no apareció allí.', 'yologistico' ) . '</p>';
+				echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html__( 'El pedido llega solo a la cola de YoLogistico por webhook. Usa el botón solo si no apareció allí.', 'yologistico' ) . '</p>';
 			}
-			echo '<p style="margin:0"><a class="button button-primary" href="' . esc_url( YL_Dispatch::dispatch_url( $order ) ) . '">' . esc_html__( 'Reenviar a YoLogístico', 'yologistico' ) . '</a></p>';
+			echo '<p style="margin:0"><a class="button button-primary" href="' . esc_url( YL_Dispatch::dispatch_url( $order ) ) . '">' . esc_html__( 'Reenviar a YoLogistico', 'yologistico' ) . '</a></p>';
 			if ( ! $marked ) {
 				$auto = YL_Settings::auto_dispatch_statuses();
 				if ( array() !== $auto ) {
@@ -101,7 +101,7 @@ final class YL_Admin_Order {
 
 		if ( $editable ) {
 			wp_nonce_field( self::NONCE, 'yologistico_order_map_nonce' );
-			echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html__( 'Si cambias el pin o los datos de envío del pedido y guardas, YoLogístico actualiza el trabajo (solo antes de salir en ruta).', 'yologistico' ) . '</p>';
+			echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html__( 'Si cambias el pin o los datos de envío del pedido y guardas, YoLogistico actualiza el trabajo (solo antes de salir en ruta).', 'yologistico' ) . '</p>';
 			echo '<p style="margin:0 0 6px"><label for="yl_order_lat">' . esc_html__( 'Latitud', 'yologistico' ) . '</label><br>';
 			echo '<input type="text" class="widefat" id="yl_order_lat" name="yologistico_lat" value="' . esc_attr( $lat ) . '" placeholder="9.9281" autocomplete="off" /></p>';
 			echo '<p style="margin:0 0 6px"><label for="yl_order_lng">' . esc_html__( 'Longitud', 'yologistico' ) . '</label><br>';
@@ -204,7 +204,7 @@ final class YL_Admin_Order {
 
 		YL_Admin_Notices::add(
 			'success',
-			__( 'Punto de entrega actualizado. Al guardar el pedido, YoLogístico recibe el cambio si el envío aún no está en ruta.', 'yologistico' )
+			__( 'Punto de entrega actualizado. Al guardar el pedido, YoLogistico recibe el cambio si el envío aún no está en ruta.', 'yologistico' )
 		);
 	}
 }
@@ -317,7 +317,7 @@ final class YL_Render {
 		$html .= '<p class="yl-stage">' . esc_html( (string) $snapshot['stage_label'] ) . '</p>';
 
 		if ( ! empty( $snapshot['inconsistent'] ) ) {
-			$html .= '<p class="yl-warn">' . esc_html__( 'La entrega avanzó sin que se cerrara la recogida. YoLogístico lo está revisando.', 'yologistico' ) . '</p>';
+			$html .= '<p class="yl-warn">' . esc_html__( 'La entrega avanzó sin que se cerrara la recogida. YoLogistico lo está revisando.', 'yologistico' ) . '</p>';
 		}
 
 		foreach ( array( 'pickup', 'delivery' ) as $key ) {

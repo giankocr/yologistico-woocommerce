@@ -1,6 +1,6 @@
 <?php
 /**
- * Marca opcional de reintento hacia YoLogístico.
+ * Marca opcional de reintento hacia YoLogistico.
  *
  * El trabajo se crea solo con el webhook del pedido (cola online). Esta marca
  * (`_yologistico_dispatch=yes`) fuerza un `order.updated` útil si el webhook
@@ -104,7 +104,7 @@ final class YL_Dispatch {
 		self::rematch( $order );
 		YL_Admin_Notices::add(
 			'success',
-			__( 'Pedido actualizado hacia YoLogístico. Si no estaba en la cola, debería aparecer en breve.', 'yologistico' )
+			__( 'Pedido actualizado hacia YoLogistico. Si no estaba en la cola, debería aparecer en breve.', 'yologistico' )
 		);
 
 		$redirect = $order->get_edit_order_url();

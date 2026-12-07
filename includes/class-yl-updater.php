@@ -292,10 +292,10 @@ final class YL_Updater {
 		$notes   = $release['changelog'] ?? '';
 
 		return (object) array(
-			'name'          => 'YoLogístico para WooCommerce',
+			'name'          => 'YoLogistico para WooCommerce',
 			'slug'          => $slug,
 			'version'       => $version,
-			'author'        => '<a href="https://yologistico.com">YoLogístico</a>',
+			'author'        => '<a href="https://yologistico.com">YoLogistico</a>',
 			'homepage'      => 'https://yologistico.com',
 			'requires'      => '6.3',
 			'requires_php'  => '7.4',
@@ -303,7 +303,7 @@ final class YL_Updater {
 			'trunk'         => $zip,
 			'last_updated'  => gmdate( 'Y-m-d' ),
 			'sections'      => array(
-				'description' => __( 'Muestra el avance de envíos de YoLogístico y el mapa de entrega en el checkout.', 'yologistico' ),
+				'description' => __( 'Muestra el avance de envíos de YoLogistico y el mapa de entrega en el checkout.', 'yologistico' ),
 				'changelog'   => '' !== $notes
 					? nl2br( esc_html( $notes ) )
 					: __( 'Las versiones nuevas se instalan desde Plugins → Actualizaciones.', 'yologistico' ),

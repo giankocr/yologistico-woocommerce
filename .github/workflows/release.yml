@@ -60,13 +60,13 @@ jobs:
         run: |
           TAG="${{ steps.ver.outputs.tag }}"
           VERSION="${{ steps.ver.outputs.version }}"
-          NOTES="YoLogístico para WooCommerce ${VERSION}
+          NOTES="YoLogistico para WooCommerce ${VERSION}
 
           Actualización desde WordPress: Plugins → Actualizaciones (o automática).
           Descarga directa del ZIP: no hace falta entrar a la lista de releases."
           gh release create "$TAG" \
             --target "${GITHUB_SHA}" \
-            --title "YoLogístico WooCommerce ${VERSION}" \
+            --title "YoLogistico WooCommerce ${VERSION}" \
             --notes "$NOTES" \
             "dist/yologistico-woocommerce-${VERSION}.zip" \
             "dist/yologistico-woocommerce.zip"

@@ -3,7 +3,7 @@
 use PHPUnit\Framework\TestCase;
 
 /**
- * Reglas del endpoint que recibe el avance desde YoLogístico.
+ * Reglas del endpoint que recibe el avance desde YoLogistico.
  */
 final class ShipmentEndpointTest extends TestCase {
 
@@ -88,7 +88,7 @@ final class ShipmentEndpointTest extends TestCase {
 		$this->assertSame( 'Empaque revisado', $order->meta['_yologistico_shipment']['pickup']['steps'][0]['label'] );
 		$this->assertArrayNotHasKey( 'code', $order->meta['_yologistico_shipment']['pickup']['steps'][0] );
 		$this->assertSame( 'https://app.yologistico.com/track/abc', $order->meta['_yologistico_tracking_url'] );
-		$this->assertSame( array( 'YoLogístico: Esperando recogida' ), $order->notes );
+		$this->assertSame( array( 'YoLogistico: Esperando recogida' ), $order->notes );
 	}
 
 	public function test_el_mismo_mensaje_repetido_no_se_aplica_dos_veces(): void {
@@ -145,7 +145,7 @@ final class ShipmentEndpointTest extends TestCase {
 		$this->assertSame( 'completed', $result->data['order_status'] );
 		$this->assertSame( 'completed', $order->get_status() );
 		$this->assertSame( 'delivered', $order->meta['_yologistico_stage'] );
-		$this->assertContains( 'Pedido marcado como Completado: YoLogístico confirmó la entrega.', $order->notes );
+		$this->assertContains( 'Pedido marcado como Completado: YoLogistico confirmó la entrega.', $order->notes );
 	}
 
 	public function test_si_ya_esta_completado_no_vuelve_a_cambiar_el_estado(): void {
@@ -160,7 +160,7 @@ final class ShipmentEndpointTest extends TestCase {
 		$this->assertInstanceOf( WP_REST_Response::class, $result );
 		$this->assertArrayNotHasKey( 'order_status', $result->data );
 		$this->assertSame( 'completed', $order->get_status() );
-		$this->assertNotContains( 'Pedido marcado como Completado: YoLogístico confirmó la entrega.', $order->notes );
+		$this->assertNotContains( 'Pedido marcado como Completado: YoLogistico confirmó la entrega.', $order->notes );
 	}
 
 	public function test_no_completa_si_el_pedido_esta_cancelado(): void {

@@ -1,6 +1,6 @@
 <?php
 /**
- * Firma de los mensajes que envía YoLogístico.
+ * Firma de los mensajes que envía YoLogistico.
  *
  * Cabecera `X-Yologistico-Signature: t=<unix>,v1=<hex>` con
  * v1 = HMAC-SHA256( "<t>.<cuerpo crudo>", secreto ). Se acepta una ventana de ±300 s

@@ -1,6 +1,6 @@
 {
     "name": "yologistico/woocommerce",
-    "description": "Plugin de YoLogístico para WooCommerce (pruebas y empaquetado).",
+    "description": "Plugin de YoLogistico para WooCommerce (pruebas y empaquetado).",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "require": {

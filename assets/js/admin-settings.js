@@ -1,5 +1,5 @@
 /**
- * Pestañas y ayudas de WooCommerce → YoLogístico.
+ * Pestañas y ayudas de WooCommerce → YoLogistico.
  * Los paneles viven en el mismo formulario: al guardar se envía todo.
  */
 (function () {

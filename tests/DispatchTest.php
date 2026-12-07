@@ -1,6 +1,6 @@
 <?php
 /**
- * Marca / reintento de envío a YoLogístico (sin WordPress real).
+ * Marca / reintento de envío a YoLogistico (sin WordPress real).
  */
 
 use PHPUnit\Framework\TestCase;

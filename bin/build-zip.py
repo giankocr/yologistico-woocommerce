@@ -43,7 +43,7 @@ shutil.copyfile(versioned, stable)
 # Manifiesto público: WordPress lo lee sin que el dueño de la tienda entre a GitHub.
 # download_url apunta al ZIP con versión (más fiable que /latest/ + nombre estable).
 update = {
-    "name": "YoLogístico para WooCommerce",
+    "name": "YoLogistico para WooCommerce",
     "slug": "yologistico",
     "version": version,
     "download_url": (
