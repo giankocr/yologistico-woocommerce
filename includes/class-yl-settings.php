@@ -272,6 +272,15 @@ final class YL_Settings {
 			<p style="max-width:720px">
 				<?php esc_html_e( 'Conecta esta tienda con YoLogístico para ver en cada pedido el avance de la recogida y la entrega. Los datos de conexión están en el panel de YoLogístico → Ajustes → Tiendas en línea.', 'yologistico' ); ?>
 			</p>
+			<?php if ( ! $has_secret ) : ?>
+				<div class="notice notice-error"><p>
+					<?php esc_html_e( 'Falta el secreto compartido. Sin él YoLogístico no puede escribir el avance en el pedido (error 401/503). Genera uno en el panel → Claves y pégalo abajo y en los 3 webhooks.', 'yologistico' ); ?>
+				</p></div>
+			<?php else : ?>
+				<div class="notice notice-success inline"><p>
+					<?php esc_html_e( 'Secreto configurado. Si el panel sigue mostrando 401, regenera el secreto en el panel, pégalo aquí y en los webhooks, y guarda.', 'yologistico' ); ?>
+				</p></div>
+			<?php endif; ?>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'yologistico' ); ?>
 				<table class="form-table" role="presentation">
@@ -283,7 +292,14 @@ final class YL_Settings {
 						<th scope="row"><label for="yl-secret"><?php esc_html_e( 'Secreto', 'yologistico' ); ?></label></th>
 						<td>
 							<input id="yl-secret" type="password" class="regular-text code" name="<?php echo esc_attr( self::OPTION_SECRET ); ?>" value="" autocomplete="new-password" placeholder="<?php echo $has_secret ? esc_attr__( 'Guardado — déjalo vacío para conservarlo', 'yologistico' ) : ''; ?>" />
-							<p class="description"><?php esc_html_e( 'El mismo secreto que pegaste en los webhooks de WooCommerce. No se vuelve a mostrar.', 'yologistico' ); ?></p>
+							<p class="description">
+								<?php if ( $has_secret ) : ?>
+									<strong style="color:#008a20"><?php esc_html_e( 'Secreto guardado.', 'yologistico' ); ?></strong>
+								<?php else : ?>
+									<strong style="color:#b32d2e"><?php esc_html_e( 'Aún no hay secreto.', 'yologistico' ); ?></strong>
+								<?php endif; ?>
+								<?php esc_html_e( ' Debe ser el mismo ylwh_… del panel (no las claves ck_/cs_). También va en los webhooks de WooCommerce.', 'yologistico' ); ?>
+							</p>
 						</td>
 					</tr>
 					<tr>

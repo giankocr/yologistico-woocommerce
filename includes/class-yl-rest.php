@@ -18,6 +18,37 @@ final class YL_Rest {
 
 	public static function init(): void {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
+		/*
+		 * JWT Auth, Wordfence, etc. suelen devolver 401 en rest_authentication_errors
+		 * ANTES de nuestro permission_callback. Sin este bypass la firma nunca se comprueba
+		 * y YoLogístico solo ve «plugin respondió 401».
+		 */
+		add_filter( 'rest_authentication_errors', array( __CLASS__, 'allow_signed_routes' ), 99 );
+	}
+
+	/**
+	 * Deja pasar /yologistico/*: la auth real es la firma HMAC en authorize().
+	 *
+	 * @param  mixed $result Resultado previo del filtro.
+	 * @return mixed
+	 */
+	public static function allow_signed_routes( $result ) {
+		$route = isset( $GLOBALS['wp']->query_vars['rest_route'] )
+			? (string) $GLOBALS['wp']->query_vars['rest_route']
+			: '';
+
+		if ( '' === $route && isset( $_SERVER['REQUEST_URI'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			$path = (string) wp_parse_url( (string) $_SERVER['REQUEST_URI'], PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			if ( preg_match( '#/wp-json(/yologistico/.*)$#', $path, $m ) ) {
+				$route = $m[1];
+			}
+		}
+
+		if ( 0 === strpos( $route, '/yologistico/' ) ) {
+			return true;
+		}
+
+		return $result;
 	}
 
 	public static function routes(): void {
@@ -33,6 +64,20 @@ final class YL_Rest {
 		);
 	}
 
+	/** Cabecera de firma (proxies a veces cambian el nombre). */
+	public static function signature_header( WP_REST_Request $request ): string {
+		foreach ( array( 'x_yologistico_signature', 'X-Yologistico-Signature' ) as $key ) {
+			$value = $request->get_header( $key );
+			if ( is_string( $value ) && '' !== $value ) {
+				return $value;
+			}
+		}
+
+		$server = isset( $_SERVER['HTTP_X_YOLOGISTICO_SIGNATURE'] ) ? (string) $_SERVER['HTTP_X_YOLOGISTICO_SIGNATURE'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+
+		return $server;
+	}
+
 	/** @return true|WP_Error */
 	public static function authorize( WP_REST_Request $request ) {
 		$body = (string) $request->get_body();
@@ -45,12 +90,12 @@ final class YL_Rest {
 		if ( '' === $secret ) {
 			return new WP_Error(
 				'yologistico_missing_secret',
-				__( 'Falta el secreto en WooCommerce → YoLogístico. Pégalo desde el panel (Claves).', 'yologistico' ),
+				__( 'Falta el secreto en WooCommerce → YoLogístico. Pégalo desde el panel (Claves → Generar secreto nuevo).', 'yologistico' ),
 				array( 'status' => 503 )
 			);
 		}
 
-		if ( ! YL_Signature::verify( $body, (string) $request->get_header( 'x_yologistico_signature' ), $secret ) ) {
+		if ( ! YL_Signature::verify( $body, self::signature_header( $request ), $secret ) ) {
 			return new WP_Error( 'yologistico_bad_signature', __( 'Firma inválida: el secreto del plugin no coincide con el del panel.', 'yologistico' ), array( 'status' => 401 ) );
 		}
 
@@ -59,6 +104,9 @@ final class YL_Rest {
 
 	public static function handle( WP_REST_Request $request ) {
 		$event_id = (string) $request->get_header( 'x_yologistico_event_id' );
+		if ( '' === $event_id && isset( $_SERVER['HTTP_X_YOLOGISTICO_EVENT_ID'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			$event_id = (string) $_SERVER['HTTP_X_YOLOGISTICO_EVENT_ID']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		}
 
 		if ( ! preg_match( '/^[0-9a-f-]{36}$/i', $event_id ) ) {
 			return new WP_Error( 'yologistico_event_id', __( 'Falta el identificador del mensaje.', 'yologistico' ), array( 'status' => 400 ) );
@@ -89,7 +137,7 @@ final class YL_Rest {
 			return new WP_Error( 'yologistico_snapshot', __( 'El envío no tiene un formato válido.', 'yologistico' ), array( 'status' => 422 ) );
 		}
 
-		preg_match( '/^t=(\d+)/', (string) $request->get_header( 'x_yologistico_signature' ), $m );
+		preg_match( '/^t=(\d+)/', self::signature_header( $request ), $m );
 		$signed_at = (int) ( $m[1] ?? 0 );
 
 		if ( $signed_at < (int) $order->get_meta( '_yologistico_signed_at' ) ) {
