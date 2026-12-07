@@ -67,13 +67,13 @@ final class YL_Admin_Order {
 			echo '<p class="yl-muted" style="margin:0">' . esc_html__( 'Este pedido ya tiene trabajo en YoLogístico.', 'yologistico' ) . '</p>';
 		} elseif ( $marked ) {
 			$at = (string) $order->get_meta( YL_Dispatch::META_AT );
-			echo '<p class="yl-muted" style="margin:0 0 6px">' . esc_html__( 'Marcado para envío. El trabajo se creará en YoLogístico en breve.', 'yologistico' ) . '</p>';
+			echo '<p class="yl-muted" style="margin:0 0 6px">' . esc_html__( 'Marcado. Si el webhook falló, YoLogístico lo reintentará con esta actualización.', 'yologistico' ) . '</p>';
 			if ( '' !== $at ) {
 				echo '<p class="yl-muted" style="margin:0">' . esc_html( sprintf( /* translators: %s: ISO datetime */ __( 'Marcado el %s', 'yologistico' ), $at ) ) . '</p>';
 			}
 		} else {
-			echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html__( 'El pedido no se envía solo. Pulsa el botón cuando quieras crear el trabajo en YoLogístico.', 'yologistico' ) . '</p>';
-			echo '<p style="margin:0"><a class="button button-primary" href="' . esc_url( YL_Dispatch::dispatch_url( $order ) ) . '">' . esc_html__( 'Enviar a YoLogístico', 'yologistico' ) . '</a></p>';
+			echo '<p class="yl-muted" style="margin:0 0 8px">' . esc_html__( 'El pedido llega solo a la cola de YoLogístico por webhook. Usa el botón solo si no apareció allí.', 'yologistico' ) . '</p>';
+			echo '<p style="margin:0"><a class="button button-primary" href="' . esc_url( YL_Dispatch::dispatch_url( $order ) ) . '">' . esc_html__( 'Reenviar a YoLogístico', 'yologistico' ) . '</a></p>';
 			$auto = YL_Settings::auto_dispatch_statuses();
 			if ( array() !== $auto ) {
 				echo '<p class="yl-muted" style="margin:8px 0 0">' . esc_html( sprintf( /* translators: %s: status slugs */ __( 'También se marca solo al pasar a: %s', 'yologistico' ), implode( ', ', $auto ) ) ) . '</p>';

@@ -22,20 +22,20 @@ msgid "Este pedido ya tiene trabajo en YoLogístico."
 msgstr "This order already has a job in YoLogístico."
 
 #: includes/class-yl-admin-order.php:70
-msgid "Marcado para envío. El trabajo se creará en YoLogístico en breve."
-msgstr "Marked for shipping. The job will be created in YoLogístico shortly."
+msgid "Marcado. Si el webhook falló, YoLogístico lo reintentará con esta actualización."
+msgstr "Marked. If the webhook failed, YoLogístico will retry with this update."
 
 #: includes/class-yl-admin-order.php:72
 msgid "Marcado el %s"
 msgstr "Marked on %s"
 
 #: includes/class-yl-admin-order.php:75
-msgid "El pedido no se envía solo. Pulsa el botón cuando quieras crear el trabajo en YoLogístico."
-msgstr "This order is not sent automatically. Press the button when you want to create the job in YoLogístico."
+msgid "El pedido llega solo a la cola de YoLogístico por webhook. Usa el botón solo si no apareció allí."
+msgstr "The order reaches the YoLogístico queue on its own via webhook. Use the button only if it did not show up there."
 
 #: includes/class-yl-admin-order.php:76
-msgid "Enviar a YoLogístico"
-msgstr "Send to YoLogístico"
+msgid "Reenviar a YoLogístico"
+msgstr "Resend to YoLogístico"
 
 #: includes/class-yl-admin-order.php:79
 msgid "También se marca solo al pasar a: %s"
@@ -246,12 +246,12 @@ msgid "No encontramos ese pedido."
 msgstr "We couldn’t find that order."
 
 #: includes/class-yl-dispatch.php:97
-msgid "Pedido marcado para YoLogístico. El trabajo se creará en unos segundos."
-msgstr "Order marked for YoLogístico. The job will be created in a few seconds."
+msgid "Pedido actualizado hacia YoLogístico. Si no estaba en la cola, debería aparecer en breve."
+msgstr "Order updated toward YoLogístico. If it was not in the queue, it should appear shortly."
 
 #: includes/class-yl-dispatch.php:102
-msgid "Este pedido ya estaba marcado para envío a YoLogístico."
-msgstr "This order was already marked for shipping to YoLogístico."
+msgid "Este pedido ya estaba marcado hacia YoLogístico."
+msgstr "This order was already marked toward YoLogístico."
 
 #: includes/class-yl-locations.php:84
 msgid "Ubicación guardada"
@@ -434,16 +434,16 @@ msgid "Déjala vacía para conservarla"
 msgstr "Leave empty to keep it"
 
 #: includes/class-yl-settings.php:586
-msgid "Cuándo enviar a YoLogístico"
-msgstr "When to send to YoLogístico"
+msgid "Cuándo marcar el envío"
+msgstr "When to mark the shipment"
 
 #: includes/class-yl-settings.php:587
-msgid "Sin marcar nada: solo con el botón del pedido. Cuando la entrega termina, el pedido pasa a Completado solo."
-msgstr "With nothing checked: only via the order button. When delivery finishes, the order moves to Completed automatically."
+msgid "Los pedidos llegan solos a la cola de YoLogístico por webhook. Aquí solo eliges estados en los que además se marca el pedido (útil si quieres un reintento automático). Cuando la entrega termina, el pedido pasa a Completado solo."
+msgstr "Orders reach the YoLogístico queue on their own via webhook. Here you only choose statuses that also mark the order (useful for an automatic retry). When delivery finishes, the order moves to Completed automatically."
 
 #: includes/class-yl-settings.php:591
-msgid "Enviar solo al pasar a:"
-msgstr "Send automatically when moving to:"
+msgid "Marcar también al pasar a:"
+msgstr "Also mark when moving to:"
 
 #: includes/class-yl-settings.php:616
 msgid "Qué ve el cliente sobre su envío."
