@@ -3,7 +3,7 @@
  * Plugin Name:       YoLogistico para WooCommerce
  * Plugin URI:        https://yologistico.com
  * Description:       Muestra el avance de envíos de YoLogistico y permite marcar la ubicación exacta de entrega en el checkout (OpenStreetMap).
- * Version:           1.7.10
+ * Version:           1.7.11
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            YoLogistico
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'YOLOGISTICO_WC_VERSION', '1.7.10' );
+define( 'YOLOGISTICO_WC_VERSION', '1.7.11' );
 define( 'YOLOGISTICO_WC_FILE', __FILE__ );
 define( 'YOLOGISTICO_WC_DIR', plugin_dir_path( __FILE__ ) );
 

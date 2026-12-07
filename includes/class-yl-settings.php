@@ -49,12 +49,12 @@ final class YL_Settings {
 		}
 		check_admin_referer( 'yl_check_updates' );
 
-		if ( class_exists( 'YL_Updater' ) ) {
-			YL_Updater::clear_cache();
-			YL_Updater::ensure_update_offered();
-		}
 		if ( function_exists( 'delete_site_transient' ) ) {
 			delete_site_transient( 'update_plugins' );
+		}
+		if ( class_exists( 'YL_Updater' ) ) {
+			// Primero borrar caché WP; luego consultar de nuevo e inyectar la oferta.
+			YL_Updater::ensure_update_offered( true );
 		}
 
 		wp_safe_redirect( admin_url( 'admin.php?page=yologistico&yl_checked=1' ) );
@@ -455,15 +455,10 @@ final class YL_Settings {
 			</header>
 
 			<?php
-			if ( ! empty( $_GET['yl_checked'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				?>
-				<div class="yl-callout yl-callout--ok">
-					<p><?php esc_html_e( 'Listo: ya consultamos si hay una versión nueva.', 'yologistico' ); ?></p>
-				</div>
-				<?php
-			}
-
 			$plugin_update = class_exists( 'YL_Updater' ) ? YL_Updater::available() : null;
+			$remote        = class_exists( 'YL_Updater' ) ? YL_Updater::remote_release() : null;
+			$just_checked  = ! empty( $_GET['yl_checked'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
 			if ( is_array( $plugin_update ) ) :
 				$upgrade_url = YL_Updater::upgrade_url();
 				?>
@@ -490,7 +485,11 @@ final class YL_Settings {
 						<?php endif; ?>
 					</div>
 				</div>
-			<?php elseif ( ! empty( $_GET['yl_checked'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+			<?php elseif ( $just_checked && null === $remote ) : ?>
+				<div class="yl-callout yl-callout--warn">
+					<p><?php esc_html_e( 'No pudimos comprobar si hay una versión nueva. Reintenta en unos minutos.', 'yologistico' ); ?></p>
+				</div>
+			<?php elseif ( $just_checked ) : ?>
 				<div class="yl-callout yl-callout--ok">
 					<p><?php esc_html_e( 'Tu plugin ya está al día.', 'yologistico' ); ?></p>
 				</div>
