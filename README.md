@@ -50,6 +50,10 @@ python3 bin/i18n.py         # regenera la plantilla .pot y compila los .mo
 python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 ```
 
+## 1.7.6
+
+- Pantalla de ajustes más compacta: oculta textos y checklist cuando la tienda ya está conectada; opciones avanzadas en bloques plegables.
+
 ## 1.7.5
 
 - **Buscar actualizaciones** en ajustes (limpia la caché y vuelve a consultar).

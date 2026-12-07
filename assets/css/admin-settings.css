@@ -1,7 +1,6 @@
 /**
  * Solo WooCommerce → YoLogístico.
- * Todo bajo #yl-yologistico-settings: no tocar barra superior ni menú lateral.
- * Azul de marca #2563EB; tipografía y botones nativos de WP.
+ * Compacto: menos aire, detalles plegados cuando la tienda ya está lista.
  */
 
 #yl-yologistico-settings {
@@ -18,7 +17,7 @@
 	--yl-miss-bg: #fef2f2;
 	--yl-card: #ffffff;
 	--yl-soft: #f8fafc;
-	max-width: 880px;
+	max-width: 760px;
 	color: var(--yl-ink);
 }
 
@@ -26,56 +25,48 @@
 #yl-yologistico-settings .yl-hero {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-start;
+	align-items: center;
 	justify-content: space-between;
-	gap: 16px 24px;
-	margin: 8px 0 20px;
-	padding: 20px 22px;
-	background:
-		linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(37, 99, 235, 0.02) 48%, #fff 100%),
-		var(--yl-card);
+	gap: 8px 16px;
+	margin: 4px 0 10px;
+	padding: 10px 14px;
+	background: var(--yl-card);
 	border: 1px solid var(--yl-line);
-	border-radius: 12px;
-	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+	border-radius: 8px;
 }
 
-#yl-yologistico-settings .yl-hero__eyebrow {
-	margin: 0 0 4px;
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: var(--yl-blue);
+#yl-yologistico-settings .yl-hero--ready {
+	padding: 8px 12px;
 }
 
 #yl-yologistico-settings .yl-hero__title {
-	margin: 0 0 8px;
+	margin: 0;
 	padding: 0;
-	font-size: 1.65em;
+	font-size: 1.35em;
 	font-weight: 700;
-	line-height: 1.25;
+	line-height: 1.2;
 	color: var(--yl-ink);
 }
 
 #yl-yologistico-settings .yl-hero__lead {
-	margin: 0;
-	max-width: 36rem;
-	font-size: 14px;
-	line-height: 1.55;
+	margin: 2px 0 0;
+	max-width: 34rem;
+	font-size: 13px;
+	line-height: 1.4;
 	color: var(--yl-muted);
 }
 
 #yl-yologistico-settings .yl-hero__actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 6px;
 	align-items: center;
 }
 
 #yl-yologistico-settings .yl-hero__version {
 	flex: 1 1 100%;
-	margin: 4px 0 0;
-	font-size: 12px;
+	margin: 0;
+	font-size: 11px;
 	color: var(--yl-muted);
 }
 
@@ -100,16 +91,17 @@
 
 /* —— Avisos —— */
 #yl-yologistico-settings .yl-callout {
-	margin: 0 0 16px;
-	padding: 12px 16px;
+	margin: 0 0 10px;
+	padding: 8px 12px;
 	border: 1px solid var(--yl-line);
-	border-radius: 10px;
+	border-radius: 8px;
 	background: var(--yl-soft);
 }
 
 #yl-yologistico-settings .yl-callout p {
 	margin: 0;
-	line-height: 1.5;
+	line-height: 1.4;
+	font-size: 13px;
 }
 
 #yl-yologistico-settings .yl-callout--warn {
@@ -129,54 +121,50 @@
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px 16px;
+	gap: 8px 12px;
 }
 
 #yl-yologistico-settings .yl-callout__title {
-	margin: 0 0 4px;
-	font-size: 14px;
-	font-weight: 700;
-	color: #78350f;
-}
-
-#yl-yologistico-settings .yl-callout__text {
 	margin: 0;
 	font-size: 13px;
-	line-height: 1.45;
-	color: #92400e;
+	font-weight: 700;
+	color: #78350f;
 }
 
 #yl-yologistico-settings .yl-callout__actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 6px;
 	align-items: center;
 }
 
 /* —— Estado de conexión —— */
 #yl-yologistico-settings .yl-status {
-	margin: 0 0 18px;
-	padding: 18px 20px;
-	border-radius: 12px;
+	margin: 0 0 10px;
+	padding: 10px 12px;
+	border-radius: 8px;
 	border: 1px solid var(--yl-line);
 	background: var(--yl-card);
 }
 
 #yl-yologistico-settings .yl-status--ready {
 	border-color: #86efac;
-	background: linear-gradient(180deg, var(--yl-ok-bg) 0%, #fff 70%);
+	background: var(--yl-ok-bg);
 }
 
 #yl-yologistico-settings .yl-status--setup {
 	border-color: #fcd34d;
-	background: linear-gradient(180deg, var(--yl-warn-bg) 0%, #fff 70%);
+	background: var(--yl-warn-bg);
 }
 
 #yl-yologistico-settings .yl-status__head {
 	display: flex;
-	gap: 14px;
+	gap: 10px;
 	align-items: flex-start;
-	margin-bottom: 14px;
+}
+
+#yl-yologistico-settings .yl-status--compact .yl-status__head {
+	align-items: center;
 }
 
 #yl-yologistico-settings .yl-status__icon {
@@ -184,42 +172,56 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 44px;
-	height: 44px;
+	width: 28px;
+	height: 28px;
 	border-radius: 999px;
 	background: var(--yl-ok);
 	color: #fff;
-	font-size: 20px;
+	font-size: 14px;
 	font-weight: 700;
 	line-height: 1;
 }
 
 #yl-yologistico-settings .yl-status__icon--setup {
 	background: var(--yl-warn);
-	font-size: 14px;
+	font-size: 12px;
 }
 
 #yl-yologistico-settings .yl-status__title {
-	margin: 0 0 4px;
+	margin: 0;
 	padding: 0;
-	font-size: 1.15em;
+	font-size: 14px;
 	font-weight: 700;
 	color: var(--yl-ink);
 }
 
 #yl-yologistico-settings .yl-status__text {
-	margin: 0;
-	max-width: 40rem;
-	font-size: 13px;
-	line-height: 1.5;
+	margin: 4px 0 0;
+	font-size: 12px;
+	line-height: 1.4;
 	color: var(--yl-muted);
+}
+
+#yl-yologistico-settings .yl-status__more {
+	margin-top: 4px;
+}
+
+#yl-yologistico-settings .yl-status__more > summary {
+	cursor: pointer;
+	font-size: 12px;
+	color: var(--yl-muted);
+	user-select: none;
+}
+
+#yl-yologistico-settings .yl-status__more[open] > summary {
+	margin-bottom: 6px;
 }
 
 #yl-yologistico-settings .yl-checklist {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
-	margin: 0;
+	gap: 6px;
+	margin: 8px 0 0;
 	padding: 0;
 	list-style: none;
 }
@@ -227,36 +229,24 @@
 #yl-yologistico-settings .yl-checklist__item {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
-	padding: 8px 12px;
+	gap: 6px;
+	padding: 4px 8px;
 	background: #fff;
 	border: 1px solid var(--yl-line);
 	border-radius: 999px;
 }
 
-#yl-yologistico-settings .yl-checklist__item--wide {
-	flex: 1 1 100%;
-	border-radius: 10px;
-	background: var(--yl-soft);
-}
-
 #yl-yologistico-settings .yl-checklist__label {
-	font-size: 13px;
+	font-size: 12px;
 	font-weight: 600;
 	color: var(--yl-ink);
 }
 
-#yl-yologistico-settings .yl-checklist__label--muted {
-	font-weight: 400;
-	color: var(--yl-muted);
-	line-height: 1.45;
-}
-
 #yl-yologistico-settings .yl-badge {
 	display: inline-block;
-	padding: 2px 8px;
+	padding: 1px 6px;
 	border-radius: 999px;
-	font-size: 11px;
+	font-size: 10px;
 	font-weight: 700;
 	letter-spacing: 0.02em;
 	text-transform: uppercase;
@@ -281,9 +271,10 @@
 
 #yl-yologistico-settings .yl-tabs .nav-tab {
 	margin-left: 0;
-	margin-right: 4px;
-	padding: 10px 14px;
-	border-radius: 8px 8px 0 0;
+	margin-right: 2px;
+	padding: 6px 12px;
+	border-radius: 6px 6px 0 0;
+	font-size: 13px;
 	font-weight: 600;
 }
 
@@ -294,13 +285,12 @@
 
 /* —— Paneles —— */
 #yl-yologistico-settings .yl-panel {
-	margin: 0 0 8px;
-	padding: 20px 22px 8px;
+	margin: 0 0 6px;
+	padding: 12px 14px 6px;
 	background: var(--yl-card);
 	border: 1px solid var(--yl-line);
 	border-top: none;
-	border-radius: 0 0 12px 12px;
-	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+	border-radius: 0 0 8px 8px;
 }
 
 #yl-yologistico-settings .yl-panel[hidden] {
@@ -308,22 +298,26 @@
 }
 
 #yl-yologistico-settings .yl-panel__intro {
-	margin: 0 0 18px;
+	margin: 0 0 10px;
 	max-width: 40rem;
 }
 
+#yl-yologistico-settings .yl-panel__intro--tight {
+	margin-bottom: 8px;
+}
+
 #yl-yologistico-settings .yl-panel__intro h2 {
-	margin: 0 0 6px;
+	margin: 0 0 2px;
 	padding: 0;
-	font-size: 1.25em;
+	font-size: 1.05em;
 	font-weight: 700;
 	color: var(--yl-ink);
 }
 
 #yl-yologistico-settings .yl-panel__intro p {
 	margin: 0;
-	font-size: 14px;
-	line-height: 1.55;
+	font-size: 13px;
+	line-height: 1.4;
 	color: var(--yl-muted);
 }
 
@@ -331,40 +325,44 @@
 #yl-yologistico-settings .yl-fields {
 	display: flex;
 	flex-direction: column;
-	gap: 18px;
-	margin-bottom: 12px;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+#yl-yologistico-settings .yl-fields--dense {
+	gap: 6px;
 }
 
 #yl-yologistico-settings .yl-field {
-	padding: 14px 16px;
+	padding: 8px 10px;
 	background: var(--yl-soft);
 	border: 1px solid var(--yl-line);
-	border-radius: 10px;
-}
-
-#yl-yologistico-settings .yl-field--info {
-	background: #eff6ff;
-	border-color: #bfdbfe;
+	border-radius: 8px;
 }
 
 #yl-yologistico-settings .yl-field--split {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 14px;
+	gap: 8px;
 	background: transparent;
 	border: none;
 	padding: 0;
 }
 
-#yl-yologistico-settings .yl-field--split > div {
-	padding: 14px 16px;
+#yl-yologistico-settings .yl-advanced__body.yl-field--split {
+	margin-top: 8px;
+}
+
+#yl-yologistico-settings .yl-advanced__body.yl-field--split > div {
+	padding: 8px 10px;
 	background: var(--yl-soft);
 	border: 1px solid var(--yl-line);
-	border-radius: 10px;
+	border-radius: 8px;
 }
 
 @media (max-width: 782px) {
-	#yl-yologistico-settings .yl-field--split {
+	#yl-yologistico-settings .yl-field--split,
+	#yl-yologistico-settings .yl-advanced__body.yl-field--split {
 		grid-template-columns: 1fr;
 	}
 }
@@ -372,9 +370,10 @@
 #yl-yologistico-settings .yl-field__label {
 	display: flex;
 	align-items: center;
-	gap: 8px;
+	flex-wrap: wrap;
+	gap: 6px;
 	margin: 0 0 4px;
-	font-size: 14px;
+	font-size: 13px;
 	font-weight: 700;
 	color: var(--yl-ink);
 }
@@ -383,20 +382,25 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 22px;
-	height: 22px;
+	width: 18px;
+	height: 18px;
 	border-radius: 999px;
 	background: var(--yl-blue);
 	color: #fff;
-	font-size: 12px;
+	font-size: 11px;
 	font-weight: 700;
 	line-height: 1;
 }
 
+#yl-yologistico-settings .yl-field__pill {
+	font-size: 11px;
+	font-weight: 700;
+}
+
 #yl-yologistico-settings .yl-field__hint {
-	margin: 0 0 10px;
-	font-size: 13px;
-	line-height: 1.45;
+	margin: 0 0 6px;
+	font-size: 12px;
+	line-height: 1.4;
 	color: var(--yl-muted);
 }
 
@@ -411,19 +415,19 @@
 #yl-yologistico-settings .yl-input-row {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 6px;
 	align-items: center;
 }
 
 #yl-yologistico-settings .yl-input-row .yl-input {
-	flex: 1 1 220px;
+	flex: 1 1 200px;
 }
 
 /* —— Interruptor —— */
 #yl-yologistico-settings .yl-switch {
 	display: flex;
-	gap: 12px;
-	align-items: flex-start;
+	gap: 10px;
+	align-items: center;
 	cursor: pointer;
 }
 
@@ -437,9 +441,8 @@
 #yl-yologistico-settings .yl-switch__ui {
 	flex: 0 0 auto;
 	position: relative;
-	width: 40px;
-	height: 24px;
-	margin-top: 2px;
+	width: 36px;
+	height: 20px;
 	border-radius: 999px;
 	background: #cbd5e1;
 	transition: background 0.15s ease;
@@ -448,10 +451,10 @@
 #yl-yologistico-settings .yl-switch__ui::after {
 	content: "";
 	position: absolute;
-	top: 3px;
-	left: 3px;
-	width: 18px;
-	height: 18px;
+	top: 2px;
+	left: 2px;
+	width: 16px;
+	height: 16px;
 	border-radius: 50%;
 	background: #fff;
 	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
@@ -474,47 +477,45 @@
 #yl-yologistico-settings .yl-switch__label {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
 	font-size: 13px;
-	line-height: 1.45;
+	line-height: 1.35;
 	color: var(--yl-muted);
 }
 
 #yl-yologistico-settings .yl-switch__label strong {
-	font-size: 14px;
+	font-size: 13px;
 	color: var(--yl-ink);
 }
 
 /* —— Opciones de envío —— */
 #yl-yologistico-settings .yl-choice-block {
-	margin-bottom: 16px;
+	margin-bottom: 8px;
 }
 
 #yl-yologistico-settings .yl-choice-block__title {
-	margin: 0 0 4px;
-	font-size: 14px;
+	margin: 0 0 6px;
+	font-size: 13px;
 	font-weight: 700;
 }
 
 #yl-yologistico-settings .yl-choices {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-	gap: 8px;
-	margin: 12px 0 0;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	gap: 6px;
+	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
 #yl-yologistico-settings .yl-choice {
 	display: flex;
-	gap: 10px;
-	align-items: flex-start;
-	padding: 12px 14px;
+	gap: 8px;
+	align-items: center;
+	padding: 8px 10px;
 	background: var(--yl-soft);
 	border: 1px solid var(--yl-line);
-	border-radius: 10px;
+	border-radius: 8px;
 	cursor: pointer;
-	transition: border-color 0.12s ease, background 0.12s ease;
 }
 
 #yl-yologistico-settings .yl-choice:hover {
@@ -527,32 +528,31 @@
 }
 
 #yl-yologistico-settings .yl-choice input {
-	margin: 3px 0 0;
+	margin: 0;
 }
 
 #yl-yologistico-settings .yl-choice__name {
-	font-size: 14px;
+	font-size: 13px;
 	font-weight: 600;
 	color: var(--yl-ink);
 }
 
 /* —— Guía —— */
 #yl-yologistico-settings .yl-guide {
-	margin: 0 0 20px;
+	margin: 0 0 10px;
 	padding: 0;
 	list-style: none;
-	counter-reset: none;
 }
 
 #yl-yologistico-settings .yl-guide__step {
 	display: flex;
-	gap: 12px;
-	align-items: flex-start;
-	margin: 0 0 10px;
-	padding: 14px 16px;
+	gap: 8px;
+	align-items: center;
+	margin: 0 0 4px;
+	padding: 6px 8px;
 	background: var(--yl-soft);
 	border: 1px solid var(--yl-line);
-	border-radius: 10px;
+	border-radius: 8px;
 }
 
 #yl-yologistico-settings .yl-guide__num {
@@ -560,96 +560,69 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 28px;
-	height: 28px;
+	width: 22px;
+	height: 22px;
 	border-radius: 999px;
 	background: var(--yl-blue);
 	color: #fff;
-	font-size: 13px;
+	font-size: 12px;
 	font-weight: 700;
 }
 
 #yl-yologistico-settings .yl-guide__step strong {
-	display: block;
-	margin-bottom: 2px;
-	font-size: 14px;
+	font-size: 13px;
 	color: var(--yl-ink);
 }
 
-#yl-yologistico-settings .yl-guide__step p {
-	margin: 0;
-	font-size: 13px;
-	line-height: 1.45;
-	color: var(--yl-muted);
-}
-
-#yl-yologistico-settings .yl-link-cards {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-	gap: 10px;
-	margin: 0 0 18px;
-}
-
-#yl-yologistico-settings .yl-link-card {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	padding: 14px 16px;
-	background: #fff;
-	border: 1px solid var(--yl-line);
-	border-radius: 10px;
-	text-decoration: none;
-	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-	transition: border-color 0.12s ease, box-shadow 0.12s ease;
-}
-
-#yl-yologistico-settings .yl-link-card:hover,
-#yl-yologistico-settings .yl-link-card:focus {
-	border-color: var(--yl-blue);
-	box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
-	outline: none;
-}
-
-#yl-yologistico-settings .yl-link-card strong {
-	font-size: 14px;
-	color: var(--yl-blue);
-}
-
-#yl-yologistico-settings .yl-link-card span {
+#yl-yologistico-settings .yl-guide-links {
+	margin: 0 0 10px;
 	font-size: 12px;
-	line-height: 1.4;
 	color: var(--yl-muted);
+}
+
+#yl-yologistico-settings .yl-guide-links a {
+	text-decoration: none;
+}
+
+#yl-yologistico-settings .yl-guide-links a:hover {
+	text-decoration: underline;
+}
+
+#yl-yologistico-settings .yl-guide-links span[aria-hidden="true"] {
+	margin: 0 4px;
+	opacity: 0.5;
 }
 
 #yl-yologistico-settings .yl-advanced {
-	margin: 0 0 16px;
-	padding: 12px 14px;
+	margin: 0 0 8px;
+	padding: 8px 10px;
 	background: var(--yl-soft);
 	border: 1px dashed #cbd5e1;
-	border-radius: 10px;
+	border-radius: 8px;
 }
 
 #yl-yologistico-settings .yl-advanced summary {
 	cursor: pointer;
+	font-size: 12px;
 	font-weight: 600;
 	color: var(--yl-muted);
 }
 
 #yl-yologistico-settings .yl-advanced__body {
-	margin-top: 10px;
+	margin-top: 8px;
 }
 
 #yl-yologistico-settings .yl-advanced__body p {
-	margin: 0 0 8px;
-	font-size: 13px;
+	margin: 0 0 6px;
+	font-size: 12px;
 	color: var(--yl-muted);
 	word-break: break-all;
 }
 
 #yl-yologistico-settings .yl-advanced__body code {
 	display: inline-block;
-	margin-top: 4px;
-	padding: 2px 6px;
+	margin-top: 2px;
+	padding: 2px 5px;
 	background: #fff;
 	border: 1px solid var(--yl-line);
 	border-radius: 4px;
@@ -657,24 +630,19 @@
 
 /* —— Guardar / pie —— */
 #yl-yologistico-settings .yl-submit {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 12px;
-	margin: 4px 0 12px;
-	padding: 4px 4px 0;
+	margin: 2px 0 8px;
+	padding: 0;
 }
 
-#yl-yologistico-settings .yl-submit__hint {
-	font-size: 12px;
-	color: var(--yl-muted);
+#yl-yologistico-settings .yl-submit .button {
+	margin: 0 !important;
 }
 
 #yl-yologistico-settings .yl-footer {
-	margin-top: 4px;
-	padding-top: 12px;
+	margin: 0;
+	padding-top: 8px;
 	border-top: 1px solid var(--yl-line);
-	font-size: 12px;
+	font-size: 11px;
 	color: var(--yl-muted);
 }
 
@@ -687,6 +655,6 @@
 }
 
 #yl-yologistico-settings .yl-footer span[aria-hidden="true"] {
-	margin: 0 6px;
+	margin: 0 4px;
 	opacity: 0.5;
 }
