@@ -51,5 +51,5 @@ python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 
 - Pantalla de ajustes en tarjetas numeradas (conexión → envío → seguimiento → mapa).
 - Panel de estado de conexión (ID, URL, secreto, webhooks) al abrir WooCommerce → YoLogístico.
-- Aviso de que los pedidos se programan en el panel («Pedidos de tienda»).
+- Aviso de que los pedidos se programan en el panel («Cola online»).
 - Caja del pedido: bloque de envío más claro.

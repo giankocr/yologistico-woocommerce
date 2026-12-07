@@ -353,7 +353,7 @@ final class YL_Settings {
 				</p></div>
 			<?php else : ?>
 				<p class="yl-settings__hint">
-					<?php esc_html_e( 'Los pedidos enviados llegan al panel de YoLogístico en «Pedidos de tienda», donde el despacho asigna fecha y transportista. Aquí solo marcas cuándo crear el envío.', 'yologistico' ); ?>
+					<?php esc_html_e( 'Los pedidos enviados llegan al panel de YoLogístico en «Cola online», donde el despacho arma la ruta (fecha + transportista). Aquí solo marcas cuándo crear el envío.', 'yologistico' ); ?>
 				</p>
 			<?php endif; ?>
 
