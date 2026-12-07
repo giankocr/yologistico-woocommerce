@@ -29,9 +29,11 @@ Plugin que muestra en cada pedido de WooCommerce el avance de la **recogida** y 
 
 ## Instalar (en una tienda de pruebas)
 
-1. Descarga `yologistico-woocommerce-1.7.1.zip` de la sección *Releases* de este repositorio (o genera el tuyo, abajo).
+1. Descarga el ZIP público (última versión):  
+   https://github.com/giankocr/yologistico-woocommerce/releases/latest/download/yologistico-woocommerce.zip  
+   (enlace directo; no hace falta navegar por GitHub).
 2. WordPress → Plugins → Añadir nuevo → Subir plugin → Activar.
-   - Si el plugin **ya está instalado**, WordPress detecta la nueva release de GitHub y ofrece actualizar (o lo hace solo si las auto-actualizaciones están activas). No hace falta borrar el plugin a mano.
+   - Si el plugin **ya está instalado**, WordPress ofrece la actualización en **Plugins → Actualizaciones** (o la instala solo). El dueño de la tienda no entra a GitHub.
 3. En el panel de YoLogístico: Ajustes → **Tiendas en línea** → Conectar tienda → WooCommerce. Copia el **ID**, la **dirección del webhook** y el **secreto** (se muestra una sola vez).
 4. En WooCommerce → **YoLogístico**, pega ID, URL del webhook y secreto → **Guardar**. El plugin crea solo los 3 webhooks (no hace falta Ajustes → Avanzado → Webhooks).
 5. Opcional (para «Recuperar pedidos» y para escribir sin plugin): WooCommerce → Ajustes → Avanzado → API REST → clave de Lectura/Escritura, y pégala en «Claves» en el panel de YoLogístico.
@@ -48,6 +50,11 @@ python3 bin/i18n.py         # regenera la plantilla .pot y compila los .mo
 python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 ```
 
+## 1.7.2
+
+- Actualizaciones **públicas** sin entrar a GitHub: manifiesto `update.json` + ZIP estable `yologistico-woocommerce.zip`; WordPress actualiza desde Plugins.
+- Repositorio del plugin público; workflow que publica la release al etiquetar `vX.Y.Z`.
+
 ## 1.7.1
 
 - Evitar el hueco bajo la barra del escritorio (`.php-error #adminmenuback { margin-top: 2em }`): un aviso residual del chequeo de GitHub ya no deja `body.php-error`.
@@ -60,7 +67,7 @@ python3 bin/build-zip.py    # crea dist/yologistico-woocommerce-<versión>.zip
 ## 1.6.0
 
 - Actualizaciones desde **GitHub Releases**: si el plugin ya está instalado, WordPress muestra la nueva versión y puede instalarla sola.
-- Para publicar: `python3 bin/build-zip.py` → crear release `vX.Y.Z` en GitHub → adjuntar `yologistico-woocommerce-X.Y.Z.zip`.
+- Para publicar: merge a `main` → `git tag vX.Y.Z && git push origin vX.Y.Z` (el workflow adjunta los ZIP). O a mano: `python3 bin/build-zip.py` y `gh release create`.
 
 ## 1.5.3
 

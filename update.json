@@ -1,0 +1,12 @@
+{
+  "name": "YoLogístico para WooCommerce",
+  "slug": "yologistico",
+  "version": "1.7.2",
+  "download_url": "https://github.com/giankocr/yologistico-woocommerce/releases/latest/download/yologistico-woocommerce.zip",
+  "details_url": "https://yologistico.com",
+  "homepage": "https://yologistico.com",
+  "requires": "6.3",
+  "requires_php": "7.4",
+  "tested": "6.7",
+  "last_updated": null
+}

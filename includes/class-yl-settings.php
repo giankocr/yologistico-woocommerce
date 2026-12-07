@@ -26,8 +26,11 @@ final class YL_Settings {
 
 	/** Panel donde se conecta la tienda y se copian ID / dirección / clave. */
 	const PANEL_STORES_URL = 'https://panel.yologistico.com/#settings-stores';
-	/** Releases del plugin (ZIP listo para instalar en WordPress). */
-	const PLUGIN_RELEASES_URL = 'https://github.com/giankocr/yologistico-woocommerce/releases';
+	/**
+	 * ZIP público de la última versión (enlace directo; WordPress también
+	 * actualiza solo desde Plugins → Actualizaciones).
+	 */
+	const PLUGIN_DOWNLOAD_URL = 'https://github.com/giankocr/yologistico-woocommerce/releases/latest/download/yologistico-woocommerce.zip';
 	/** Sitio del producto. */
 	const PRODUCT_URL = 'https://yologistico.com';
 
@@ -436,13 +439,13 @@ final class YL_Settings {
 						echo esc_html(
 							sprintf(
 								/* translators: 1: versión instalada, 2: versión nueva */
-								__( 'Hay una versión nueva del plugin (%1$s → %2$s). Puedes actualizarla desde Plugins, o activar las actualizaciones automáticas.', 'yologistico' ),
+								__( 'Hay una versión nueva del plugin (%1$s → %2$s). Actualízala aquí en WordPress (no hace falta entrar a GitHub).', 'yologistico' ),
 								YOLOGISTICO_WC_VERSION,
 								$plugin_update['version']
 							)
 						);
 						?>
-						<a href="<?php echo esc_url( $update_url ); ?>"><?php esc_html_e( 'Ir a Plugins', 'yologistico' ); ?></a>
+						<a href="<?php echo esc_url( $update_url ); ?>"><?php esc_html_e( 'Actualizar en Plugins', 'yologistico' ); ?></a>
 					</p>
 				</div>
 			<?php endif; ?>
@@ -688,7 +691,7 @@ final class YL_Settings {
 							<span class="yl-guide__num">1</span>
 							<div>
 								<strong><?php esc_html_e( 'Descarga el plugin', 'yologistico' ); ?></strong>
-								<p><?php esc_html_e( 'Baja el archivo ZIP desde la página de versiones (enlace abajo).', 'yologistico' ); ?></p>
+								<p><?php esc_html_e( 'Baja el ZIP con el enlace de abajo (o, si ya lo tienes, actualízalo en Plugins → Actualizaciones).', 'yologistico' ); ?></p>
 							</div>
 						</li>
 						<li class="yl-guide__step">
@@ -722,9 +725,9 @@ final class YL_Settings {
 					</ol>
 
 					<div class="yl-link-cards">
-						<a class="yl-link-card" href="<?php echo esc_url( self::PLUGIN_RELEASES_URL ); ?>" target="_blank" rel="noopener noreferrer">
+						<a class="yl-link-card" href="<?php echo esc_url( class_exists( 'YL_Updater' ) ? YL_Updater::download_url() : self::PLUGIN_DOWNLOAD_URL ); ?>" rel="noopener noreferrer">
 							<strong><?php esc_html_e( 'Descargar el plugin (ZIP)', 'yologistico' ); ?></strong>
-							<span><?php esc_html_e( 'Archivo listo para instalar en WordPress', 'yologistico' ); ?></span>
+							<span><?php esc_html_e( 'Última versión pública, lista para subir en WordPress', 'yologistico' ); ?></span>
 						</a>
 						<a class="yl-link-card" href="<?php echo esc_url( self::PANEL_STORES_URL ); ?>" target="_blank" rel="noopener noreferrer">
 							<strong><?php esc_html_e( 'Abrir panel · Tiendas en línea', 'yologistico' ); ?></strong>
@@ -764,7 +767,7 @@ final class YL_Settings {
 			<p class="yl-footer">
 				<a href="<?php echo esc_url( self::PANEL_STORES_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Panel · Tiendas en línea', 'yologistico' ); ?></a>
 				<span aria-hidden="true">·</span>
-				<a href="<?php echo esc_url( self::PLUGIN_RELEASES_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Descargar plugin', 'yologistico' ); ?></a>
+				<a href="<?php echo esc_url( class_exists( 'YL_Updater' ) ? YL_Updater::download_url() : self::PLUGIN_DOWNLOAD_URL ); ?>"><?php esc_html_e( 'Descargar plugin', 'yologistico' ); ?></a>
 				<span aria-hidden="true">·</span>
 				<a href="<?php echo esc_url( $settings_url . '&yl_tab=help' ); ?>"><?php esc_html_e( 'Guía', 'yologistico' ); ?></a>
 			</p>
